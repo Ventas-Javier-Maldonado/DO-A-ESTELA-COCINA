@@ -1,0 +1,8 @@
+{
+  "appId": "mx.barriodigital.donaestela",
+  "appName": "Doña Estela",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
