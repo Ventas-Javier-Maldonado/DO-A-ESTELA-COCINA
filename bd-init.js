@@ -2,8 +2,8 @@
    El menú público se alimenta exclusivamente del catálogo central publicado.
    No se muestran productos locales/de demostración si el servidor falla o el catálogo está en borrador. */
 (async function initBarrioDigital(){
-  const API_URL = "https://ujcdbtxsdqzteterqgzx.supabase.co/functions/v1/bd-catalogo-publico";
-  const CATALOG_SLUG = "dona-estela-0bece85058";
+  const API_URL = window.BD_CONFIG.supabaseUrl + "/functions/v1/bd-catalogo-publico";
+  const CATALOG_SLUG = window.BD_CONFIG.catalogoSlug;
 
   // Cerrar inmediatamente la antigua fuente local: nunca mostrar productos no autorizados.
   data.products = [];
@@ -37,14 +37,15 @@
       return {
         id: index + 1,
         remoteId: item.id,
+        categoryId: item.categoria_id,
         cat: categoryNames.get(item.categoria_id) || item.categoria_nombre || "Productos",
         name: item.nombre,
-        price: item.precio == null ? null : Number(item.precio),
+        price: item.precio == null || Number(item.precio) <= 0 ? null : Number(item.precio),
         description: item.descripcion || "",
         image: "",
         imagen_url: mainImage?.url || "",
         active: true,
-        available: item.precio != null,
+        available: item.precio != null && Number(item.precio) > 0,
         published: true
       };
     });
