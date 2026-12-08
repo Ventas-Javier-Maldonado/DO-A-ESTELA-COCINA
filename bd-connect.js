@@ -246,7 +246,7 @@ window.BD = (() => {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.signedURL) return '';
-    return /^https?:\\/\\//i.test(result.signedURL)
+    return result.signedURL.startsWith('http://') || result.signedURL.startsWith('https://')
       ? result.signedURL
       : BASE + '/storage/v1' + result.signedURL;
   }
