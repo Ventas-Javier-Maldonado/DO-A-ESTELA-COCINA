@@ -1,0 +1,18 @@
+{
+  "name": "dona-estela-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación Android independiente de Doña Estela Cocina Económica",
+  "scripts": {
+    "web:sync": "node scripts/sync-web.js",
+    "assets:prepare": "python scripts/prepare-assets.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "8.6.3"
+  }
+}
