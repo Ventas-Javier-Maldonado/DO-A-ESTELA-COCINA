@@ -232,9 +232,74 @@ window.BD = (() => {
     }
   }
 
+  async function signedImageUrl(path) {
+    const safePath = String(path || '').split('/').map(encodeURIComponent).join('/');
+    const response = await fetch(BASE + '/storage/v1/object/sign/bd-catalogos/' + safePath, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.publishableKey,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ expiresIn: 3600 }),
+      cache: 'no-store'
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.signedURL) return '';
+    return /^https?:\\/\\//i.test(result.signedURL)
+      ? result.signedURL
+      : BASE + '/storage/v1' + result.signedURL;
+  }
+
   async function getCatalogAdmin() {
     if (!BIZ) throw Error('Primero valida la membresía del negocio.');
-    return rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+    const panel = await rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+    for (const product of (panel?.productos || [])) {
+      const images = Array.isArray(product.imagenes) ? product.imagenes : [];
+      const main = images.find(item => item.es_principal) || images[0];
+      product.imagen_url = main?.ruta_storage ? await signedImageUrl(main.ruta_storage) : '';
+    }
+    return panel;
+  }
+
+  async function uploadProductImage(productId, file, altText = '') {
+    if (!BIZ || !session?.access_token) throw Error('Primero valida la membresía del negocio.');
+    if (!productId) throw Error('Guarda primero el producto.');
+    if (!(file instanceof File)) throw Error('Selecciona una fotografía.');
+    const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const ext = allowed[file.type];
+    if (!ext) throw Error('La fotografía debe ser JPG, PNG o WEBP.');
+    if (file.size > 8 * 1024 * 1024) throw Error('La fotografía supera el límite de 8 MB.');
+    const path = BIZ + '/' + productId + '/' + crypto.randomUUID() + '.' + ext;
+    const upload = await fetch(BASE + '/storage/v1/object/bd-catalogos/' + path.split('/').map(encodeURIComponent).join('/'), {
+      method: 'POST',
+      headers: {
+        apikey: cfg.publishableKey,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': file.type,
+        'x-upsert': 'false'
+      },
+      body: file,
+      cache: 'no-store'
+    });
+    const uploaded = await upload.json().catch(() => ({}));
+    if (!upload.ok) throw Error(uploaded.message || uploaded.error || 'No se pudo subir la fotografía.');
+    try {
+      await rpc('bd_catalogo_imagen_registrar', {
+        p_negocio_id: BIZ,
+        p_producto_id: productId,
+        p_ruta_storage: path,
+        p_texto_alternativo: altText,
+        p_es_principal: true
+      });
+    } catch (error) {
+      await fetch(BASE + '/storage/v1/object/bd-catalogos/' + path.split('/').map(encodeURIComponent).join('/'), {
+        method: 'DELETE',
+        headers: { apikey: cfg.publishableKey, Authorization: 'Bearer ' + session.access_token }
+      }).catch(() => {});
+      throw error;
+    }
+    return await signedImageUrl(path);
   }
 
   async function patchProduct(p) {
@@ -345,7 +410,7 @@ window.BD = (() => {
 
   return {
     cfg, identity, consumeAuthLink, updatePassword, signIn, signOut, patchProduct, resetPassword, roleFor,
-    getCatalogAdmin, getTables, openTable, newTable, placeTableOrder, chargeTable,
+    getCatalogAdmin, uploadProductImage, getTables, openTable, newTable, placeTableOrder, chargeTable,
     getCashState, getCashAccounts, openCash, registerCashMovement,
     cutCash, createCashOrder, chargeAccount,
     listEmployees, employeeCatalog, employeePermissions,
