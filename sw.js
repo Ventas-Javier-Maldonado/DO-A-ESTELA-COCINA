@@ -1,5 +1,5 @@
-const CACHE='dona-estela-v24-0-alta-dinamica';
-const SHELL=['./','./index.html','./styles.css?v=24.0','./app.js?v=24.0','./bd-config.js','./bd-connect.js?v=24.0','./bd-init.js?v=24.0','./manifest.webmanifest'];
+const CACHE='dona-estela-v25-0-alta-dinamica';
+const SHELL=['./','./index.html','./styles.css?v=25.0','./app.js?v=25.0','./bd-config.js','./bd-connect.js?v=25.0','./bd-init.js?v=25.0','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}return response;}).catch(()=>caches.match(event.request)));});
