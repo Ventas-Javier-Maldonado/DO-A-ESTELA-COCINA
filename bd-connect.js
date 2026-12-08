@@ -266,13 +266,11 @@ window.BD = (() => {
       }
     });
 
-    if (p.active) {
-      await rpc('bd_catalogo_producto_estado', {
-        p_negocio_id: BIZ,
-        p_producto_id: productId,
-        p_estado: 'activo'
-      });
-    }
+    await rpc('bd_catalogo_producto_estado', {
+      p_negocio_id: BIZ,
+      p_producto_id: productId,
+      p_estado: p.active ? 'activo' : 'inactivo'
+    });
 
     p.remoteId = productId;
     p.categoryId = categoryId;
