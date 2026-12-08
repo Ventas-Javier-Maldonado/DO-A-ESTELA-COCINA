@@ -71,7 +71,7 @@ window.BD = (() => {
 
   async function roleFor(user) {
     if (!user?.id) throw Error('No se pudo verificar la identidad.');
-    const result = await rpc('bd_estela_identidad');
+    const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
     if (!result?.verified || result.user !== user.id) {
       throw Error('El servidor no confirmó los permisos de Doña Estela.');
     }
@@ -134,12 +134,13 @@ window.BD = (() => {
     });
   }
 
-  async function getTables() { return rpc('bd_estela_ver_mesas'); }
-  async function openTable(number) { return rpc('bd_estela_abrir_mesa', { p_numero: number }); }
-  async function newTable(name) { return rpc('bd_estela_agregar_mesa', { p_nombre: name || null }); }
+  async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
+  async function openTable(number) { return rpc('bd_mesa_abrir', { p_negocio_id: BIZ, p_numero: number }); }
+  async function newTable(name) { return rpc('bd_mesa_agregar', { p_negocio_id: BIZ, p_nombre: name || null }); }
 
   async function placeTableOrder(number, items, operationId) {
-    return rpc('bd_estela_agregar_pedido_mesa', {
+    return rpc('bd_mesa_pedido_agregar', {
+      p_negocio_id: BIZ,
       p_numero: number,
       p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '' })),
       p_operacion_id: operationId
@@ -147,35 +148,36 @@ window.BD = (() => {
   }
 
   async function chargeTable(accountId, method, operationId, reference = '') {
-    return rpc('bd_estela_cobrar_mesa', {
+    return rpc('bd_cuenta_cobrar', {
+      p_negocio_id: BIZ,
       p_cuenta_id: accountId, p_metodo: method,
       p_operacion_id: operationId, p_referencia: reference
     });
   }
 
-  async function getCashState() { return rpc('bd_estela_caja_estado'); }
-  async function getCashAccounts() { return rpc('bd_estela_caja_cuentas_abiertas'); }
+  async function getCashState() { return rpc('bd_caja_estado', { p_negocio_id: BIZ }); }
+  async function getCashAccounts() { return rpc('bd_caja_cuentas_abiertas', { p_negocio_id: BIZ }); }
 
   async function openCash(amount, operationId) {
-    return rpc('bd_estela_caja_abrir', { p_fondo: amount, p_operacion_id: operationId });
+    return rpc('bd_caja_abrir', { p_negocio_id: BIZ, p_fondo: amount, p_operacion_id: operationId });
   }
 
   async function registerCashMovement(cashId, type, amount, concept, operationId) {
-    return rpc('bd_estela_caja_movimiento', {
-      p_caja_id: cashId, p_tipo: type, p_monto: amount,
+    return rpc('bd_caja_movimiento', {
+      p_negocio_id: BIZ, p_caja_id: cashId, p_tipo: type, p_monto: amount,
       p_concepto: concept, p_operacion_id: operationId
     });
   }
 
   async function cutCash(cashId, counted, operationId) {
-    return rpc('bd_estela_caja_cortar', {
-      p_caja_id: cashId, p_efectivo_contado: counted, p_operacion_id: operationId
+    return rpc('bd_caja_cortar', {
+      p_negocio_id: BIZ, p_caja_id: cashId, p_efectivo_contado: counted, p_operacion_id: operationId
     });
   }
 
   async function createCashOrder(type, name, phone, address, notes, items, operationId) {
-    return rpc('bd_estela_caja_crear_pedido', {
-      p_tipo: type, p_nombre_cliente: name, p_telefono: phone || null,
+    return rpc('bd_pedido_crear', {
+      p_negocio_id: BIZ, p_tipo: type, p_nombre_cliente: name, p_telefono: phone || null,
       p_direccion: address || null, p_notas: notes || null,
       p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '' })),
       p_operacion_id: operationId
@@ -183,8 +185,8 @@ window.BD = (() => {
   }
 
   async function chargeAccount(accountId, method, operationId, reference = '') {
-    return rpc('bd_estela_caja_cobrar_cuenta', {
-      p_cuenta_id: accountId, p_metodo: method,
+    return rpc('bd_cuenta_cobrar', {
+      p_negocio_id: BIZ, p_cuenta_id: accountId, p_metodo: method,
       p_operacion_id: operationId, p_referencia: reference
     });
   }
