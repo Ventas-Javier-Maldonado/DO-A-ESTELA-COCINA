@@ -1,0 +1,33 @@
+name: Validate Doña Estela client
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - reparacion/dona-estela-alta-dinamica
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check bd-connect.js
+          node --check bd-config.js
+          node --check bd-init.js
+          node --check service.js
+          node --check sw.js
+      - name: Check tenant configuration is dynamic
+        run: |
+          ! grep -R "a88b6a83-34fc-4e34-9dfc-45b878168804" bd-config.js bd-connect.js
+          ! grep -R "dona-estela-0bece85058" bd-config.js bd-connect.js bd-init.js
+          ! grep -R "admin-demo" app.js
+          grep -q "bd_mis_negocios" bd-connect.js
+          grep -q "bd_catalogo_obtener_panel" bd-connect.js
