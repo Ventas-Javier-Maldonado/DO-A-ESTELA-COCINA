@@ -137,7 +137,7 @@ window.BD = (() => {
   async function inviteEmployee(employee) {
     return call('/functions/v1/bd-negocio-invitar-empleado', {
       method: 'POST',
-      body: JSON.stringify(employee)
+      body: JSON.stringify({ ...employee, negocio_id: BIZ })
     });
   }
 
