@@ -1,0 +1,8 @@
+node_modules/
+www/
+android/
+assets/icon-only.png
+assets/icon-foreground.png
+assets/icon-background.png
+assets/splash.png
+assets/splash-dark.png
