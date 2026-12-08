@@ -105,6 +105,7 @@ async function login(){
     s.demoPreview=false;
     s.view=role.role==='Administrador'?'admin':role.role==='Cajera'?'caja':'mesera';
     s.cashPanel='home';s.cashSession=null;s.cashOrders=[];
+    if(role.role==='Administrador'){try{await loadCatalogFromServer();}catch(e){console.warn('No se pudo cargar el catálogo central:',e);}}
     resetSharedTablesView();
     s.notice='Acceso autenticado. Consultando mesas compartidas en Supabase.';
     render();
@@ -116,7 +117,7 @@ function logout(){if(window.BD)BD.signOut();s.staffRole=null;s.staffUser=null;s.
 function loginView(){return `<div class="card login"><h2>Acceso del personal</h2><p class="muted">${esc(({mesera:'Mesera',caja:'Caja',admin:'Administrador'})[s.loginRole]||'Personal')}</p><label>Correo autorizado</label><input id="username" type="email" autocomplete="username" placeholder="correo@ejemplo.com"><label>Contraseña</label><div class="inline"><input id="password" type="${s.showPassword?'text':'password'}" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="s.showPassword=!s.showPassword;document.getElementById('password').type=s.showPassword?'text':'password'">${s.showPassword?'Ocultar':'Ver'}</button></div><button class="primary" onclick="login()">Ingresar</button><button class="link" type="button" onclick="requestPasswordReset()">Olvidé mi contraseña</button><p class="small muted">El propietario establece su contraseña personal desde la invitación segura enviada a su correo. Cada empleado utiliza su propio acceso.</p></div>`;}
 function passwordSetupView(){return `<section class="section"><div class="card login"><h2>${s.authMode==='recovery'?'Restablecer contraseña':'Crear contraseña de acceso'}</h2><p class="muted">${s.authEmail?'Cuenta: '+esc(s.authEmail):'Confirma tu nueva contraseña para activar tu acceso.'}</p><label>Nueva contraseña</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres"><label>Confirmar contraseña</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" onkeydown="if(event.key==='Enter')saveNewPassword()"><button class="primary" onclick="saveNewPassword()">Guardar contraseña y entrar</button><p class="small muted">La contraseña se administra de forma segura en Supabase Auth. No se guarda en el teléfono.</p></div></section>`;}
 async function requestPasswordReset(){const email=$('#username')?.value.trim();if(!email)return note('Escribe primero el correo autorizado para enviarte el enlace de recuperación.');try{await BD.resetPassword(email);note('Si el correo corresponde a una cuenta autorizada, recibirás un enlace seguro para crear una contraseña nueva.');}catch(e){note('No se pudo enviar la recuperación: '+e.message)}}
-async function saveNewPassword(){const password=$('#newPassword')?.value||'',confirm=$('#confirmPassword')?.value||'';if(password.length<8)return note('La contraseña debe tener al menos 8 caracteres.');if(password!==confirm)return note('Las contraseñas no coinciden.');try{const role=await BD.updatePassword(password);s.authMode=null;s.staffRole=role.role;s.staffUser=s.authEmail||'Sesión Supabase';s.authVerified=true;s.authPerms=role.permissions||[];s.demoPreview=false;s.view=role.role==='Administrador'?'admin':role.role==='Cajera'?'caja':'mesera';s.cashPanel='home';resetSharedTablesView();s.notice='Contraseña establecida correctamente. Bienvenido a Doña Estela.';render();void syncNow();}catch(e){note('No se pudo establecer la contraseña: '+e.message)}}
+async function saveNewPassword(){const password=$('#newPassword')?.value||'',confirm=$('#confirmPassword')?.value||'';if(password.length<8)return note('La contraseña debe tener al menos 8 caracteres.');if(password!==confirm)return note('Las contraseñas no coinciden.');try{const role=await BD.updatePassword(password);s.authMode=null;s.staffRole=role.role;s.staffUser=s.authEmail||'Sesión Supabase';s.authVerified=true;s.authPerms=role.permissions||[];s.demoPreview=false;s.view=role.role==='Administrador'?'admin':role.role==='Cajera'?'caja':'mesera';s.cashPanel='home';if(role.role==='Administrador'){try{await loadCatalogFromServer();}catch(e){console.warn('No se pudo cargar el catálogo central:',e);}}resetSharedTablesView();s.notice='Contraseña establecida correctamente. Bienvenido a Doña Estela.';render();void syncNow();}catch(e){note('No se pudo establecer la contraseña: '+e.message)}}
 
 function categories(){let cats=[...new Set(data.products.filter(x=>x.active).map(x=>x.cat))];let catImage={'Desayunos':1,'Comidas':2,'Cocina económica':2,'Tortas':3,'Bebidas':4,'Pozole y menudo':5,'Postres':6};return `<nav class="catstrip" aria-label="Categorías del menú"><button class="cat-all ${s.category==='Todas'?'active':''}" onclick="category('Todas')"><span>Ver todo<br>el menú</span></button>${cats.map(c=>`<button class="${s.category===c?'active':''}" onclick="category('${esc(c)}')"><img src="assets/categoria_${catImage[c]||1}.webp" alt=""><span>${esc(c)}</span></button>`).join('')}</nav>`}
 function category(x){s.category=x;s.expanded=null;render()}function expand(id){s.expanded=s.expanded===id?null:id;render()}
@@ -527,8 +528,8 @@ if(a==='empleados'||a==='permisos')return employeesAdmin();
 return `<h3>Configuración del negocio</h3><div class="card">${[['name','Nombre'],['address','Domicilio'],['phone','Teléfono / WhatsApp'],['facebook','Facebook (URL)'],['instagram','Instagram (URL)'],['tiktok','TikTok (URL)'],['medinvent','Dirección pública de MedInvent Pro']].map(([k,label])=>`<label>${label}</label><input id="setting_${k}" value="${esc(data.settings[k]||'')}">`).join('')}<button class="primary" onclick="saveSettings()">Guardar configuración</button></div>`}
 function adjust(type){return note('Los ajustes, cortesías y descuentos aún no están conectados a Supabase; no se guardó ningún cambio.');let t=table(s.selected);if(!t.open)return note('Selecciona una mesa abierta.');let old=total(t.items);if(type==='discount'){let v=Number(prompt('Descuento en pesos:','20'));if(Number.isFinite(v)&&v>=0)t.adjust=Math.min(old,v)}if(type==='free')t.adjust=old;if(type==='restore'){t.adjust=0;t.items.forEach(x=>x.gift=false)}if(type==='gift'||type==='price'){let i=Number(prompt('Número de producto en la lista:','1'))-1;if(!t.items[i])return;if(type==='gift')t.items[i].gift=true;else{let v=Number(prompt('Nuevo precio:',t.items[i].price));if(!Number.isFinite(v)||v<0)return;t.items[i].price=v}}if(type==='addgift'){let p=data.products.find(x=>x.price!==null);let name=prompt('Nombre del platillo o bebida de regalo:',p.name);if(name)t.items.push({name,price:0,qty:1,gift:true,origin:'Administrador',sent:true})}log('Administrador · Mesa '+t.number+' · ajuste '+type+' · '+money(old)+' → '+money(bill(t)));save();render()}
 function fillProduct(){let p=product($('#editProduct').value);if(!p)return;$('#editName').value=p.name;$('#editPrice').value=p.price??'';$('#editDesc').value=p.description;$('#editCat').value=p.cat;$('#editImage').value=p.image;$('#editActive').checked=p.active}
-function saveProduct(){let p=product($('#editProduct').value);p.name=$('#editName').value.trim();const remoteCategory=(window.BD_CATEGORIAS||[]).find(x=>x.nombre===$('#editCat').value.trim());if(remoteCategory)p.categoryId=remoteCategory.id;p.price=$('#editPrice').value.trim()===''?null:Number($('#editPrice').value);p.description=$('#editDesc').value.trim();p.cat=$('#editCat').value.trim();p.image=$('#editImage').value;p.active=$('#editActive').checked;if(p.active&&(p.price===null||!p.image)){p.active=false;note('Producto guardado como borrador: necesita precio y fotografía para publicarse.')}log('Producto editado: '+p.name);save();if(s.authVerified&&p.remoteId&&window.BD){BD.patchProduct(p).then(()=>note('Producto guardado en Barrio Digital Catálogos.')).catch(e=>note('Solo se guardó localmente: Supabase rechazó el cambio: '+e.message))}else note('Producto actualizado SOLAMENTE en esta demostración local.')}
-function newProduct(){let name=prompt('Nombre del nuevo producto o postre:');if(!name||!name.trim())return;let cat=prompt('Categoría (Desayunos, Comidas, Cocina económica, Tortas, Bebidas, Pozole y menudo, Postres):','Postres');if(!cat||!cat.trim())return;let id=Math.max(0,...data.products.map(x=>x.id))+1;data.products.push({id,cat:cat.trim(),name:name.trim(),price:null,image:'',description:'',active:false});save();render();$('#editProduct').value=id;fillProduct();note('Producto creado como borrador. Asigna fotografía y precio, luego activa Disponible.')}
+async function saveProduct(){let p=product($('#editProduct').value);p.name=$('#editName').value.trim();const remoteCategory=(window.BD_CATEGORIAS||[]).find(x=>x.nombre===$('#editCat').value.trim());if(remoteCategory)p.categoryId=remoteCategory.id;p.price=$('#editPrice').value.trim()===''?null:Number($('#editPrice').value);p.description=$('#editDesc').value.trim();p.cat=$('#editCat').value.trim();p.image=$('#editImage').value;p.active=$('#editActive').checked;if(p.active&&(p.price===null||!p.image)){p.active=false;note('Producto guardado como borrador: necesita precio y fotografía para publicarse.')}if(!s.authVerified||!window.BD)return note('Inicia sesión para guardar productos en Barrio Digital.');try{await BD.patchProduct(p);save();note('Producto guardado en el catálogo central.');}catch(e){note('No se guardó el producto en Supabase: '+e.message)}}
+async function newProduct(){let name=prompt('Nombre del nuevo producto o postre:');if(!name||!name.trim())return;let cat=prompt('Categoría del producto:','Postres');if(!cat||!cat.trim())return;if(!s.authVerified||!window.BD)return note('Inicia sesión para agregar productos al catálogo central.');const id=Math.max(0,...data.products.map(x=>x.id))+1;const item={id,cat:cat.trim(),name:name.trim(),price:null,image:'',description:'',active:false};try{await BD.patchProduct(item);data.products.push(item);save();render();$('#editProduct').value=id;fillProduct();note('Producto creado en Supabase como borrador.');}catch(e){note('No se pudo crear el producto: '+e.message)}}
 function saveSettings(){Object.keys(data.settings).filter(k=>$('#setting_'+k)).forEach(k=>data.settings[k]=$('#setting_'+k).value.trim());save();note('Configuración guardada localmente.')}
 function saveBaseUrl(){data.settings.baseUrl=$('#baseUrl').value.trim();save();note('Dirección pública guardada.')}
 function qrUrl(n){let base=data.settings.baseUrl.replace(/\/$/,'');return base+'/?mesa='+n}
@@ -536,6 +537,28 @@ function medinvent(){const url=(data.settings.medinvent||window.BD_CONFIG?.medin
 // V20: Supabase es la fuente única para TODAS las pantallas del personal.
 // No mostrar como disponibles mesas guardadas en el navegador mientras falte la sincronización.
 let lastRemoteTablesSnapshot='',latestTableRequest=0,latestTableApplied=0,rerenderSharedTables=false;
+async function loadCatalogFromServer(){
+  if(!s.authVerified||s.staffRole!=='Administrador'||!window.BD)return;
+  const panel=await BD.getCatalogAdmin();
+  if(!panel?.ok)throw Error('Supabase no devolvió el catálogo administrativo.');
+  const categories=Array.isArray(panel.categorias)?panel.categorias:[];
+  window.BD_CATEGORIAS=categories;
+  const categoryNames=new Map(categories.map(item=>[item.id,item.nombre]));
+  data.products=(Array.isArray(panel.productos)?panel.productos:[]).map((item,index)=>({
+    id:index+1,
+    remoteId:item.id,
+    categoryId:item.categoria_id||null,
+    cat:categoryNames.get(item.categoria_id)||item.categoria_nombre||'Productos',
+    name:item.nombre,
+    price:item.precio==null?null:Number(item.precio),
+    image:'',
+    description:item.descripcion||'',
+    active:item.estado==='activo',
+    published:item.publicado===true
+  }));
+  data.flashPromos=Array.isArray(panel.promociones)?panel.promociones:[];
+  save();
+}
 function resetSharedTablesView(){
   lastRemoteTablesSnapshot='';latestTableRequest=0;latestTableApplied=0;rerenderSharedTables=true;
   s.syncStatus='pending';s.syncError='';s.lastSyncAt=null;s.remoteOpenCount=null;s.remoteTableCount=null;
@@ -645,6 +668,7 @@ if(window.BD){BD.consumeAuthLink().then(async type=>{
   if(!role)return;
   s.staffRole=role.role;s.staffUser=user.email||'Sesión Supabase';s.authVerified=true;s.authPerms=role.permissions||[];
   s.demoPreview=false;
+  if(role.role==='Administrador'){try{await loadCatalogFromServer();}catch(e){console.warn('No se pudo cargar el catálogo central:',e);}}
   resetSharedTablesView();
   if(s.view==='login')s.view=role.role==='Administrador'?'admin':role.role==='Cajera'?'caja':'mesera';
   render();
