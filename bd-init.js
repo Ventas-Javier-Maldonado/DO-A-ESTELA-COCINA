@@ -1,42 +1,65 @@
-/* Carga pública de catálogo y ofertas desde Barrio Digital. Si falla la red,
-   conserva la demostración local y NO afirma que los pedidos se hayan sincronizado. */
+/* Barrio Digital · Doña Estela
+   El menú público se alimenta exclusivamente del catálogo central publicado.
+   No se muestran productos locales/de demostración si el servidor falla o el catálogo está en borrador. */
 (async function initBarrioDigital(){
-  if(!window.BD)return;
-  try{
-    const rows=await BD.publicProducts();
-    if(rows.length){
-      const byId=new Map(data.products.map(p=>[p.id,p]));
-      const products=[];
-      for(const item of rows){
-        const match=/^DE-(\d+)$/i.exec(String(item.codigo||''));
-        if(!match)continue;const id=Number(match[1]);
-        const original=byId.get(id)||{};
-        if(item.disponible===false||item.precio===null)continue;
-        products.push({...original,id,remoteId:item.id,cat:item.categoria,name:item.nombre,
-          price:Number(item.precio),description:item.descripcion||'',
-          imagen_url:item.imagen_url||'',active:true,available:true});
-      }
-      // Los tres platos sin precio confirmado permanecen visibles solo para consulta.
-      for(const id of [21,35,36])if(byId.has(id)&&!products.some(x=>x.id===id)){
-        const old=byId.get(id);products.push({...old,id,active:true,available:false,price:null});
-      }
-      products.sort((a,b)=>a.id-b.id);
-      data.products=products;
-      window.BD_CATALOGO_ESTADO='conectado';
-      if(s.view==='menu')render();
-    } else {window.BD_CATALOGO_ESTADO='sin resultados: verificar RLS';console.warn('Barrio Digital: catálogo público sin resultados. Manteniendo demo.');}
-  }catch(error){window.BD_CATALOGO_ESTADO='sin conexión';console.warn('Barrio Digital: catálogo local de respaldo',error.message)}
-  try{
-    const promos=await BD.publicPromotions();
-    const loaded=[];
-    for(const [i,p] of (promos||[]).entries()){
-      const prod=data.products.find(x=>x.remoteId===p.producto_id);
-      if(!prod)continue;
-      loaded.push({id:10000000+i,remoteId:p.id,productId:prod.id,
-        price:Number(p.precio_promocion),start:p.inicia_en,end:p.termina_en,
-        limit:99999,used:0,enabled:p.activa,notify:false});
+  const API_URL = "https://ujcdbtxsdqzteterqgzx.supabase.co/functions/v1/bd-catalogo-publico";
+  const CATALOG_SLUG = "dona-estela-0bece85058";
+
+  // Cerrar inmediatamente la antigua fuente local: nunca mostrar productos no autorizados.
+  data.products = [];
+  data.flashPromos = [];
+  window.BD_CATALOGO_ESTADO = "cargando";
+  if (s.view === "menu") render();
+
+  try {
+    const response = await fetch(API_URL + "?slug=" + encodeURIComponent(CATALOG_SLUG), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || result.ok !== true) {
+      window.BD_CATALOGO_ESTADO = "no publicado";
+      console.info("Doña Estela: el catálogo central no está publicado o no está disponible.");
+      if (s.view === "menu") render();
+      return;
     }
-    // Solo las promociones confirmadas por el servidor sustituyen muestras locales.
-    if(loaded.length){data.flashPromos=loaded;if(s.view==='menu')render();}
-  }catch(error){console.warn('Promociones remotas no disponibles:',error.message)}
+
+    const categories = Array.isArray(result.categorias) ? result.categorias : [];
+    const categoryNames = new Map(categories.map(category => [category.id, category.nombre]));
+    const products = Array.isArray(result.productos) ? result.productos : [];
+
+    data.products = products.map((item, index) => {
+      const images = Array.isArray(item.imagenes) ? item.imagenes : [];
+      const mainImage = images.find(image => image.es_principal) || images[0] || null;
+      return {
+        id: index + 1,
+        remoteId: item.id,
+        cat: categoryNames.get(item.categoria_id) || item.categoria_nombre || "Productos",
+        name: item.nombre,
+        price: item.precio == null ? null : Number(item.precio),
+        description: item.descripcion || "",
+        image: "",
+        imagen_url: mainImage?.url || "",
+        active: true,
+        available: item.precio != null,
+        published: true
+      };
+    });
+
+    data.flashPromos = [];
+    window.BD_CATALOGO_ESTADO = "conectado";
+    window.BD_CATALOGO_NOMBRE = result.catalogo?.nombre || result.negocio?.nombre || "Doña Estela";
+    window.BD_CATALOGO_MOSTRAR_PRECIOS = result.catalogo?.mostrar_precios === true;
+
+    if (s.view === "menu") render();
+  } catch (error) {
+    data.products = [];
+    data.flashPromos = [];
+    window.BD_CATALOGO_ESTADO = "sin conexión";
+    console.error("Barrio Digital: no se pudo cargar el catálogo público.", error);
+    if (s.view === "menu") render();
+  }
 })();
