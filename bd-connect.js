@@ -69,6 +69,78 @@ window.BD = (() => {
     return call('/auth/v1/user');
   }
 
+  async function consumeAuthLink() {
+    const params = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (!accessToken || !refreshToken) return null;
+
+    const expiresIn = Number(params.get('expires_in') || 3600);
+    session = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + expiresIn * 1000
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+    const type = params.get('type') || new URLSearchParams(location.search).get('type') || 'invite';
+    history.replaceState(history.state, '', location.pathname + location.search);
+    return type;
+  }
+
+  async function updatePassword(password) {
+    if (!session?.access_token) throw Error('Abre primero el enlace seguro que recibiste por correo.');
+    if (String(password || '').length < 8) throw Error('La contraseña debe tener al menos 8 caracteres.');
+    await call('/auth/v1/user', {
+      method: 'PUT',
+      body: JSON.stringify({ password: String(password) })
+    });
+    const user = await identity();
+    return roleFor(user);
+  }
+
+  async function listEmployees(includeInactive = true) {
+    return rpc('bd_listar_empleados', {
+      p_negocio_id: BIZ,
+      p_incluir_inactivos: Boolean(includeInactive)
+    });
+  }
+
+  async function employeeCatalog() {
+    return rpc('bd_empleados_catalogos', { p_negocio_id: BIZ });
+  }
+
+  async function employeePermissions(userId) {
+    return rpc('bd_consultar_permisos_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId
+    });
+  }
+
+  async function setEmployeePermission(userId, permissionId, allowed) {
+    return rpc('bd_cambiar_permiso_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId,
+      p_permiso_id: permissionId,
+      p_conceder: Boolean(allowed)
+    });
+  }
+
+  async function setEmployeeStatus(userId, status) {
+    return rpc('bd_cambiar_estado_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId,
+      p_estado: status
+    });
+  }
+
+  async function inviteEmployee(employee) {
+    return call('/functions/v1/bd-negocio-invitar-empleado', {
+      method: 'POST',
+      body: JSON.stringify(employee)
+    });
+  }
+
   async function roleFor(user) {
     if (!user?.id) throw Error('No se pudo verificar la identidad.');
     const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
@@ -197,15 +269,20 @@ window.BD = (() => {
   }
 
   async function resetPassword(email) {
+    const redirect = new URL(cfg.publicMenuUrl);
+    redirect.searchParams.set('auth', 'recovery');
     return call('/auth/v1/recover', {
-      method: 'POST', body: JSON.stringify({ email, redirect_to: cfg.publicMenuUrl })
+      method: 'POST',
+      body: JSON.stringify({ email: String(email || '').trim().toLowerCase(), redirect_to: redirect.toString() })
     });
   }
 
   return {
-    cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
+    cfg, identity, consumeAuthLink, updatePassword, signIn, signOut, patchProduct, resetPassword, roleFor,
     getTables, openTable, newTable, placeTableOrder, chargeTable,
     getCashState, getCashAccounts, openCash, registerCashMovement,
-    cutCash, createCashOrder, chargeAccount
+    cutCash, createCashOrder, chargeAccount,
+    listEmployees, employeeCatalog, employeePermissions,
+    setEmployeePermission, setEmployeeStatus, inviteEmployee
   };
 })();
