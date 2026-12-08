@@ -5,6 +5,9 @@
   const API_URL = window.BD_CONFIG.supabaseUrl + "/functions/v1/bd-catalogo-publico";
   const CATALOG_SLUG = window.BD_CONFIG.catalogoSlug;
 
+  // Conservar las rutas de fotografías locales aprobadas mientras el catálogo se alimenta del servidor.
+  const localProducts = new Map((data.products || []).map(product => [product.name, product]));
+
   // Cerrar inmediatamente la antigua fuente local: nunca mostrar productos no autorizados.
   data.products = [];
   data.flashPromos = [];
@@ -43,7 +46,7 @@
         name: item.nombre,
         price: item.precio == null || Number(item.precio) <= 0 ? null : Number(item.precio),
         description: item.descripcion || "",
-        image: "",
+        image: localProducts.get(item.nombre)?.image || "",
         imagen_url: mainImage?.url || "",
         active: true,
         available: item.precio != null && Number(item.precio) > 0,
