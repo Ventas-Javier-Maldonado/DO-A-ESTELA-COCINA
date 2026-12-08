@@ -113,7 +113,45 @@ function categories(){let cats=[...new Set(data.products.filter(x=>x.active).map
 function category(x){s.category=x;s.expanded=null;render()}function expand(id){s.expanded=s.expanded===id?null:id;render()}
 function addCart(id){let p=product(id);if(p.price===null)return note('Precio pendiente de confirmar.');let q=Math.max(1,Math.min(99,Number($('#qty'+id)?.value)||1)),obs=$('#obs'+id)?.value||'';s.cart.push({id:p.id,name:p.name,price:p.price,qty:q,obs,origin:s.orderReturnView==='caja'?'Caja':'Cliente QR',sent:false});if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;s.expanded=null;render()}
 function removeCart(i){s.cart.splice(i,1);if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;render()}function dishRows(mode){return data.products.filter(p=>p.active&&(s.category==='Todas'||p.cat===s.category)).map(p=>dishCard(p,mode)).join('')}
-function menu(){const cats=[...new Set(data.products.filter(p=>p.active).map(p=>p.cat))];const sections=s.category==='Todas'?cats:[s.category];return `<section class="section customer"><div class="approved-hero"><img src="assets/PORTADA_OFICIAL_APROBADA.webp" alt="Portada aprobada de Doña Estela Cocina Económica"><div class="hero-links">${['Desayunos','Comidas','Tortas','Bebidas','Pozole','Menudo'].map(x=>`<button aria-label="Ver ${x}" title="Ver ${x}" onclick="category('${x==='Pozole'||x==='Menudo'?'Pozole y menudo':x}');document.getElementById('products-start')?.scrollIntoView({behavior:'smooth'})"></button>`).join('')}</div></div>${flashCustomer()}<div id="products-start" class="menu-day-heading">Nuestro Menú</div><div class="all-menu-tools"><button onclick="category('Todas')">Ver todo el menú</button>${cats.map(c=>`<button class="${s.category===c?'selected':''}" onclick="category('${esc(c)}')">${esc(c)}</button>`).join('')}</div>${sections.map(c=>`<section class="menu-category ${c==='Bebidas'?'beverages-category':''}" id="menu-${esc(c)}"><h2>${esc(c)}</h2><div class="list">${data.products.filter(p=>p.active&&p.cat===c).map(p=>c==='Bebidas'?beverageRow(p):dishCard(p,'menu')).join('')}</div></section>`).join('')}<button class="cart-float" onclick="openCart()" aria-label="Abrir mi pedido"><span class="cart-icon" aria-hidden="true">🛒</span><span class="cart-title">Mi pedido</span><b class="cart-count">${s.cart.reduce((a,x)=>a+x.qty,0)}</b><small class="cart-total">${money(total(s.cart))}</small></button>${s.cartOpen?cartDrawer():''}${footer()}</section>`}
+function menu(){
+  const cats = [...new Set(data.products.filter(p => p.active).map(p => p.cat))];
+  const hasProducts = cats.length > 0;
+  const sections = s.category === 'Todas' ? cats : [s.category];
+  const categoryTools = hasProducts
+    ? `<div class="all-menu-tools">
+        <button onclick="category('Todas')">Ver todo el menú</button>
+        ${cats.map(c => `<button class="${s.category===c?'selected':''}" onclick="category('${esc(c)}')">${esc(c)}</button>`).join('')}
+      </div>`
+    : '';
+  const catalogContent = hasProducts
+    ? sections.map(c => `<section class="menu-category ${c==='Bebidas'?'beverages-category':''}" id="menu-${esc(c)}">
+        <h2>${esc(c)}</h2>
+        <div class="list">${data.products.filter(p => p.active && p.cat === c).map(p => c === 'Bebidas' ? beverageRow(p) : dishCard(p,'menu')).join('')}</div>
+      </section>`).join('')
+    : `<div class="card" role="status"><p>El menú todavía no está disponible. Estamos preparando el catálogo de Doña Estela.</p></div>`;
+  const cartButton = hasProducts
+    ? `<button class="cart-float" onclick="openCart()" aria-label="Abrir mi pedido">
+        <span class="cart-icon" aria-hidden="true">🛒</span>
+        <span class="cart-title">Mi pedido</span>
+        <b class="cart-count">${s.cart.reduce((a,x)=>a+x.qty,0)}</b>
+        <small class="cart-total">${money(total(s.cart))}</small>
+      </button>`
+    : '';
+
+  return `<section class="section customer">
+    <div class="approved-hero">
+      <img src="assets/PORTADA_OFICIAL_APROBADA.webp" alt="Portada aprobada de Doña Estela Cocina Económica">
+      <div class="hero-links">${['Desayunos','Comidas','Tortas','Bebidas','Pozole','Menudo'].map(x => `<button aria-label="Ver ${x}" title="Ver ${x}" onclick="category('${x==='Pozole'||x==='Menudo'?'Pozole y menudo':x}');document.getElementById('products-start')?.scrollIntoView({behavior:'smooth'})"></button>`).join('')}</div>
+    </div>
+    ${flashCustomer()}
+    <div id="products-start" class="menu-day-heading">${hasProducts ? 'Nuestro Menú' : 'Nuestro menú estará disponible pronto'}</div>
+    ${categoryTools}
+    ${catalogContent}
+    ${cartButton}
+    ${s.cartOpen ? cartDrawer() : ''}
+    ${footer()}
+  </section>`;
+}
 function openCart(){s.cartOpen=true;render()}function closeCart(){if(s.cartOpen&&history.state?.__bdPage?.step>0){backNav();return;}s.cartOpen=false;render()}
 function setCartQty(i,value){const item=s.cart[i];if(!item)return;const n=Math.max(0,Math.min(99,Math.floor(Number(value)||0)));if(n===0)s.cart.splice(i,1);else item.qty=n;if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;render()}
 function cartDrawer(){return `<div class="cart-shade" onclick="closeCart()"></div><aside class="cart-panel" role="dialog" aria-modal="true" aria-label="Mi pedido"><div class="cart-panel-head"><h2>Mi pedido</h2><button onclick="closeCart()" aria-label="Cerrar">✕</button></div>${s.cart.length?s.cart.map((x,i)=>`<div class="cart-line"><div><b>${esc(x.name)}</b><small>${esc(x.obs)}</small><strong>${money(x.price*x.qty)}</strong></div><div class="cart-quantity"><button onclick="setCartQty(${i},${x.qty-1})">−</button><span>${x.qty}</span><button onclick="setCartQty(${i},${x.qty+1})">+</button><button class="cart-trash" onclick="removeCart(${i})">Eliminar</button></div></div>`).join(''):'<p>Tu carrito está vacío. Selecciona un platillo.</p>'}<div class="cart-bottom"><div class="row"><b>Total</b><b>${money(total(s.cart))}</b></div><button class="primary" ${s.cart.length?'':'disabled'} onclick="s.cartOpen=false;s.view='checkout';render()">Continuar con mi pedido</button></div></aside>`}
@@ -431,7 +469,30 @@ function cashPrintArea(){
 function admin(){let tabs=[['inicio','Inicio'],['cuentas','Cuentas'],['pedidos','Pedidos'],['actividad','Actividad reciente'],['productos','Productos'],['flash','Promociones Flash'],['clientes','Clientes'],['reportes','Reportes'],['qr','Mesas y QR'],['permisos','Permisos'],['config','Configuración']];return `<section class="section"><div class="row"><h2>Administrador</h2><button onclick="medinvent()">MedInvent Pro ↗</button></div><div class="tabs">${tabs.map(([id,n])=>`<button class="${s.adminTab===id?'active':''}" onclick="s.adminTab='${id}';render()">${n}</button>`).join('')}</div>${adminContent()}</section>`}
 // Promociones Flash: demostración local. No envía push ni altera precios del catálogo.
 function flashValid(p){const now=Date.now(),start=new Date(p.start).getTime(),end=new Date(p.end).getTime();return p.enabled&&Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end&&Number(p.price)>=0&&Number(p.limit)>Number(p.used||0)}
-function flashCustomer(){const promos=data.flashPromos.filter(flashValid);if(!promos.length){const p=data.products.find(x=>x.name==='Chilaquiles rojos');return `<section class="customer-offer"><div class="offer-banner"><strong>PARA LOS PRÓXIMOS<br><em>30 MINUTOS</em></strong><p>¡Aprovecha una oferta especial! Haz tu pedido antes de que termine el tiempo indicado.</p></div><div class="offer-product"><img src="${photo(p)}" alt="Chilaquiles rojos"><div><b>${esc(p.name)}</b><small>Ejemplo de promoción para la presentación</small><strong>$49.00 <s>${money(p.price)}</s></strong></div><span class="sample-pill">MUESTRA · NO ACTIVA</span></div></section>`}return `<section class="customer-offer"><div class="offer-banner"><strong>PARA LOS PRÓXIMOS<br><em>30 MINUTOS</em></strong><p>Si haces tu pedido dentro del plazo de la oferta, podrás aprovechar el precio especial. Sujeto a disponibilidad y confirmación.</p></div><div class="offer-list">${promos.map(f=>{const p=product(f.productId);return p?`<article class="offer-product"><img src="${photo(p)}" alt="${esc(p.name)}"><div><b>${esc(p.name)}</b><small>Precio habitual: <s>${money(p.price)}</s></small><strong>${money(f.price)}</strong><small>Hasta ${esc(new Date(f.end).toLocaleString('es-MX'))}</small></div><button class="primary" onclick="flashAdd(${f.id})">Agregar oferta</button></article>`:''}).join('')}</div></section>`}
+function flashCustomer(){
+  const promos = data.flashPromos.filter(flashValid);
+  if (!promos.length) return '';
+
+  return `<section class="customer-offer">
+    <div class="offer-banner">
+      <strong>PARA LOS PRÓXIMOS<br><em>30 MINUTOS</em></strong>
+      <p>Si haces tu pedido dentro del plazo de la oferta, podrás aprovechar el precio especial. Sujeto a disponibilidad y confirmación.</p>
+    </div>
+    <div class="offer-list">${promos.map(f => {
+      const p = product(f.productId);
+      return p ? `<article class="offer-product">
+        <img src="${photo(p)}" alt="${esc(p.name)}">
+        <div>
+          <b>${esc(p.name)}</b>
+          <small>Precio habitual: <s>${money(p.price)}</s></small>
+          <strong>${money(f.price)}</strong>
+          <small>Hasta ${esc(new Date(f.end).toLocaleString('es-MX'))}</small>
+        </div>
+        <button class="primary" onclick="flashAdd(${f.id})">Agregar oferta</button>
+      </article>` : '';
+    }).join('')}</div>
+  </section>`;
+}
 function flashAdd(id){const p=data.flashPromos.find(x=>x.id===id);if(!p||!flashValid(p))return note('Promoción agotada o vencida.');const prod=product(p.productId);if(!prod||!prod.active)return note('Producto no disponible.');s.cart.push({id:prod.id,name:prod.name+' · Flash',price:Number(p.price),qty:1,obs:'Promoción flash '+p.id,origin:'Cliente QR',sent:false,flashId:p.id});note('Promoción agregada al pedido. Precio sujeto a confirmación al procesar la compra.');}
 function flashAdmin(){const promos=data.flashPromos;const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);return `<h3>Promociones Flash</h3><p class="muted">Crea ofertas de tiempo limitado. En esta demostración se muestran en el menú local; las notificaciones push reales todavía requieren servidor y autorización del cliente.</p><div class="card"><label>Platillo o bebida</label><select id="flashProduct">${data.products.filter(x=>x.active&&x.price!==null).map(x=>`<option value="${x.id}">${esc(x.name)} · ${money(x.price)}</option>`).join('')}</select><label>Precio promocional (MXN)</label><input id="flashPrice" type="number" min="0" step="0.01" placeholder="Ej. 49"><label>Inicia</label><input id="flashStart" type="datetime-local" value="${local}"><label>Termina</label><input id="flashEnd" type="datetime-local"><label>Unidades disponibles</label><input id="flashLimit" type="number" min="1" value="10"><label><input type="checkbox" id="flashNotify"> Solicitar envío de notificación cuando esté conectado el servicio push</label><div class="actions"><button class="primary" onclick="flashCreate()">Guardar promoción</button></div></div><h3>Promociones registradas</h3>${promos.map(p=>{const prod=product(p.productId);return `<div class="card row"><div><b>${esc(prod?.name||'Producto')}</b><br><small>${money(p.price)} · ${esc(new Date(p.start).toLocaleString('es-MX'))} a ${esc(new Date(p.end).toLocaleString('es-MX'))}</small><br><small>${p.enabled?(flashValid(p)?'Vigente':'Programada, vencida o agotada'):'Desactivada'} · ${p.notify?'Push pendiente de integración':'Sin push'}</small></div><div class="actions"><button onclick="flashToggle(${p.id})">${p.enabled?'Desactivar':'Activar'}</button><button onclick="flashDelete(${p.id})">Eliminar</button></div></div>`}).join('')||'<p class="muted">Aún no hay promociones.</p>'}`}
 function flashCreate(){const productId=Number($('#flashProduct').value),price=Number($('#flashPrice').value),start=$('#flashStart').value,end=$('#flashEnd').value,limit=Number($('#flashLimit').value);const prod=product(productId);if(!prod||!Number.isFinite(price)||$('#flashPrice').value===''||price<0||price>=prod.price||!start||!end||new Date(end)<=new Date(start)||!Number.isInteger(limit)||limit<1)return note('Revisa precio promocional, fechas y unidades. El precio debe ser menor al normal.');data.flashPromos.push({id:Date.now(),productId,price,start,end,limit,used:0,enabled:true,notify:$('#flashNotify').checked});log('Promoción Flash creada: '+prod.name);save();note('Promoción guardada localmente. No se envió notificación push.');}
