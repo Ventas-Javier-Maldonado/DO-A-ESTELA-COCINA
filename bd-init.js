@@ -3,7 +3,13 @@
    No se muestran productos locales/de demostración si el servidor falla o el catálogo está en borrador. */
 (async function initBarrioDigital(){
   const API_URL = window.BD_CONFIG.supabaseUrl + "/functions/v1/bd-catalogo-publico";
-  const CATALOG_SLUG = window.BD_CONFIG.catalogoSlug;
+  const CATALOG_SLUG = new URLSearchParams(location.search).get("catalogo") || window.BD_CONFIG.catalogoSlug || "";
+
+  if (!CATALOG_SLUG) {
+    window.BD_CATALOGO_ESTADO = "requiere enlace de catálogo";
+    console.info("El catálogo se abre con el enlace generado al dar de alta el negocio en Barrio Administración.");
+    return;
+  }
 
   // Conservar las rutas de fotografías locales aprobadas mientras el catálogo se alimenta del servidor.
   const localProducts = new Map((data.products || []).map(product => [product.name, product]));

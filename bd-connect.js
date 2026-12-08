@@ -4,9 +4,9 @@ window.BD = (() => {
   'use strict';
   const cfg = window.BD_CONFIG;
   const BASE = cfg.supabaseUrl.replace(/\/$/, '');
-  const BIZ = cfg.negocioId;
+  let BIZ = null;
   const TIMEOUT = 12000;
-  const SESSION_KEY = 'bd_estela_central_session_v15';
+  const SESSION_KEY = 'bd_estela_central_session_v16';
   let session = null;
   try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
   catch (_e) { session = null; }
@@ -69,13 +69,127 @@ window.BD = (() => {
     return call('/auth/v1/user');
   }
 
+  async function consumeAuthLink() {
+    const hashParams = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    const queryParams = new URLSearchParams(location.search);
+    const params = hashParams.has('access_token') ? hashParams : queryParams;
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+
+    if (params.get('error') || hashParams.get('error')) {
+      const message = params.get('error_description') || hashParams.get('error_description') || 'El enlace de acceso ya venció o no es válido.';
+      history.replaceState(history.state, '', location.pathname);
+      throw Error(decodeURIComponent(message.replace(/\+/g, ' ')));
+    }
+    if (!accessToken || !refreshToken) return null;
+
+    const expiresIn = Number(params.get('expires_in') || 3600);
+    session = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + expiresIn * 1000
+    };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+
+    const type = params.get('type') || queryParams.get('auth') || 'invite';
+    history.replaceState(history.state, '', location.pathname);
+    return type;
+  }
+
+  async function updatePassword(password) {
+    if (!session?.access_token) throw Error('Abre primero el enlace seguro que recibiste por correo.');
+    if (String(password || '').length < 8) throw Error('La contraseña debe tener al menos 8 caracteres.');
+    await call('/auth/v1/user', {
+      method: 'PUT',
+      body: JSON.stringify({ password: String(password) })
+    });
+    const user = await identity();
+    return roleFor(user);
+  }
+
+  async function listEmployees(includeInactive = true) {
+    return rpc('bd_listar_empleados', {
+      p_negocio_id: BIZ,
+      p_incluir_inactivos: Boolean(includeInactive)
+    });
+  }
+
+  async function employeeCatalog() {
+    return rpc('bd_empleados_catalogos', { p_negocio_id: BIZ });
+  }
+
+  async function employeePermissions(userId) {
+    return rpc('bd_consultar_permisos_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId
+    });
+  }
+
+  async function setEmployeePermission(userId, permissionId, allowed) {
+    return rpc('bd_cambiar_permiso_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId,
+      p_permiso_id: permissionId,
+      p_conceder: Boolean(allowed)
+    });
+  }
+
+  async function setEmployeeStatus(userId, status) {
+    return rpc('bd_cambiar_estado_empleado', {
+      p_negocio_id: BIZ,
+      p_usuario_id: userId,
+      p_estado: status
+    });
+  }
+
+  async function inviteEmployee(employee) {
+    return call('/functions/v1/bd-negocio-invitar-empleado', {
+      method: 'POST',
+      body: JSON.stringify({ ...employee, negocio_id: BIZ })
+    });
+  }
+
   async function roleFor(user) {
     if (!user?.id) throw Error('No se pudo verificar la identidad.');
-    const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
-    if (!result?.verified || result.user !== user.id) {
-      throw Error('El servidor no confirmó los permisos de Doña Estela.');
+
+    // El negocio se resuelve desde las membresías activas del usuario autenticado.
+    // Nunca se confía en un UUID fijo guardado dentro de la APK o del repositorio.
+    const businesses = await rpc('bd_mis_negocios');
+    if (!Array.isArray(businesses) || businesses.length === 0) {
+      BIZ = null;
+      throw Error('Esta cuenta todavía no tiene un negocio activo asignado por Barrio Administración.');
     }
-    return result;
+
+    const requestedBusiness = new URLSearchParams(location.search).get('negocio');
+    let selected = null;
+
+    if (requestedBusiness) {
+      selected = businesses.find(item => item.negocio_id === requestedBusiness) || null;
+      if (!selected) {
+        BIZ = null;
+        throw Error('La cuenta no tiene autorización para el negocio solicitado.');
+      }
+    } else if (businesses.length === 1) {
+      selected = businesses[0];
+    } else {
+      BIZ = null;
+      throw Error('Esta cuenta tiene acceso a varios negocios. Abre el acceso asignado por Barrio Administración.');
+    }
+
+    BIZ = selected.negocio_id;
+    const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
+
+    if (!result?.verified || result.user !== user.id) {
+      BIZ = null;
+      throw Error('El servidor no confirmó la membresía activa del negocio.');
+    }
+
+    return {
+      ...result,
+      negocioId: BIZ,
+      negocioNombre: selected.nombre_comercial,
+      catalogoSlug: selected.catalogo_slug || null
+    };
   }
 
   async function signIn(email, password) {
@@ -106,6 +220,7 @@ window.BD = (() => {
   async function signOut() {
     const token = session?.access_token;
     session = null;
+    BIZ = null;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_e) {}
     if (token) {
       try {
@@ -117,26 +232,114 @@ window.BD = (() => {
     }
   }
 
-  async function patchProduct(p) {
-    if (!p?.remoteId || !p?.categoryId) {
-      throw Error('No se pudo identificar el producto y su categoría central.');
+  async function signedImageUrl(path) {
+    const safePath = String(path || '').split('/').map(encodeURIComponent).join('/');
+    const response = await fetch(BASE + '/storage/v1/object/sign/bd-catalogos/' + safePath, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.publishableKey,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ expiresIn: 3600 }),
+      cache: 'no-store'
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.signedURL) return '';
+    return result.signedURL.startsWith('http://') || result.signedURL.startsWith('https://')
+      ? result.signedURL
+      : BASE + '/storage/v1' + result.signedURL;
+  }
+
+  async function getCatalogAdmin() {
+    if (!BIZ) throw Error('Primero valida la membresía del negocio.');
+    const panel = await rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+    for (const product of (panel?.productos || [])) {
+      const images = Array.isArray(product.imagenes) ? product.imagenes : [];
+      const main = images.find(item => item.es_principal) || images[0];
+      product.imagen_url = main?.ruta_storage ? await signedImageUrl(main.ruta_storage) : '';
     }
-    await rpc('bd_catalogo_guardar_producto', {
+    return panel;
+  }
+
+  async function uploadProductImage(productId, file, altText = '') {
+    if (!BIZ || !session?.access_token) throw Error('Primero valida la membresía del negocio.');
+    if (!productId) throw Error('Guarda primero el producto.');
+    if (!(file instanceof File)) throw Error('Selecciona una fotografía.');
+    const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const ext = allowed[file.type];
+    if (!ext) throw Error('La fotografía debe ser JPG, PNG o WEBP.');
+    if (file.size > 8 * 1024 * 1024) throw Error('La fotografía supera el límite de 8 MB.');
+    const path = BIZ + '/' + productId + '/' + crypto.randomUUID() + '.' + ext;
+    const upload = await fetch(BASE + '/storage/v1/object/bd-catalogos/' + path.split('/').map(encodeURIComponent).join('/'), {
+      method: 'POST',
+      headers: {
+        apikey: cfg.publishableKey,
+        Authorization: 'Bearer ' + session.access_token,
+        'Content-Type': file.type,
+        'x-upsert': 'false'
+      },
+      body: file,
+      cache: 'no-store'
+    });
+    const uploaded = await upload.json().catch(() => ({}));
+    if (!upload.ok) throw Error(uploaded.message || uploaded.error || 'No se pudo subir la fotografía.');
+    try {
+      await rpc('bd_catalogo_imagen_registrar', {
+        p_negocio_id: BIZ,
+        p_producto_id: productId,
+        p_ruta_storage: path,
+        p_texto_alternativo: altText,
+        p_es_principal: true
+      });
+    } catch (error) {
+      await fetch(BASE + '/storage/v1/object/bd-catalogos/' + path.split('/').map(encodeURIComponent).join('/'), {
+        method: 'DELETE',
+        headers: { apikey: cfg.publishableKey, Authorization: 'Bearer ' + session.access_token }
+      }).catch(() => {});
+      throw error;
+    }
+    return await signedImageUrl(path);
+  }
+
+  async function patchProduct(p) {
+    if (!BIZ) throw Error('Primero valida la membresía del negocio.');
+    if (!p?.name?.trim()) throw Error('Escribe el nombre del producto.');
+
+    let categoryId = p.categoryId || null;
+    if (!categoryId && p.cat?.trim()) {
+      const categories = await rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+      const existing = (categories?.categorias || []).find(
+        item => String(item.nombre).trim().toLowerCase() === p.cat.trim().toLowerCase()
+      );
+      categoryId = existing?.id || await rpc('bd_catalogo_guardar_categoria', {
+        p_negocio_id: BIZ,
+        p_categoria_id: null,
+        p_datos: { nombre: p.cat.trim(), orden: 0 }
+      });
+    }
+
+    const productId = await rpc('bd_catalogo_guardar_producto', {
       p_negocio_id: BIZ,
-      p_producto_id: p.remoteId,
+      p_producto_id: p.remoteId || null,
       p_datos: {
-        nombre: p.name,
-        categoria_id: p.categoryId,
+        nombre: p.name.trim(),
+        categoria_id: categoryId,
         descripcion: p.description || '',
         precio: p.price ?? 0,
         unidad_medida: 'pieza'
       }
     });
-    return rpc('bd_catalogo_producto_estado', {
+
+    await rpc('bd_catalogo_producto_estado', {
       p_negocio_id: BIZ,
-      p_producto_id: p.remoteId,
+      p_producto_id: productId,
       p_estado: p.active ? 'activo' : 'inactivo'
     });
+
+    p.remoteId = productId;
+    p.categoryId = categoryId;
+    return productId;
   }
 
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
@@ -197,15 +400,20 @@ window.BD = (() => {
   }
 
   async function resetPassword(email) {
+    const redirect = new URL(cfg.publicMenuUrl);
+    redirect.searchParams.set('auth', 'recovery');
     return call('/auth/v1/recover', {
-      method: 'POST', body: JSON.stringify({ email, redirect_to: cfg.publicMenuUrl })
+      method: 'POST',
+      body: JSON.stringify({ email: String(email || '').trim().toLowerCase(), redirect_to: redirect.toString() })
     });
   }
 
   return {
-    cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
-    getTables, openTable, newTable, placeTableOrder, chargeTable,
+    cfg, identity, consumeAuthLink, updatePassword, signIn, signOut, patchProduct, resetPassword, roleFor,
+    getCatalogAdmin, uploadProductImage, getTables, openTable, newTable, placeTableOrder, chargeTable,
     getCashState, getCashAccounts, openCash, registerCashMovement,
-    cutCash, createCashOrder, chargeAccount
+    cutCash, createCashOrder, chargeAccount,
+    listEmployees, employeeCatalog, employeePermissions,
+    setEmployeePermission, setEmployeeStatus, inviteEmployee
   };
 })();
