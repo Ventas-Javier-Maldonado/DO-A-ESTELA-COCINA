@@ -1,0 +1,86 @@
+name: Build APK Doña Estela
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app.js"
+      - "index.html"
+      - "styles.css"
+      - "bd-config.js"
+      - "bd-connect.js"
+      - "bd-init.js"
+      - "service.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "assets/**"
+      - "android-app/**"
+      - ".github/workflows/build-dona-estela-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Generar APK Android
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        working-directory: android-app
+        run: npm install
+
+      - name: Preparar sitio web de la APK
+        working-directory: android-app
+        run: npm run web:sync
+
+      - name: Preparar iconos y pantalla de inicio
+        working-directory: android-app
+        run: |
+          python -m pip install --user Pillow
+          npm run assets:prepare
+
+      - name: Crear proyecto Android
+        working-directory: android-app
+        run: npx cap add android
+
+      - name: Generar iconos nativos
+        working-directory: android-app
+        run: npx capacitor-assets generate --android
+
+      - name: Sincronizar aplicación
+        working-directory: android-app
+        run: npx cap sync android
+
+      - name: Compilar APK debug
+        working-directory: android-app
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publicar APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dona-Estela-APK
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
