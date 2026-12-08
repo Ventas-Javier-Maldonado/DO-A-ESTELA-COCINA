@@ -70,9 +70,17 @@ window.BD = (() => {
   }
 
   async function consumeAuthLink() {
-    const params = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    const hashParams = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    const queryParams = new URLSearchParams(location.search);
+    const params = hashParams.has('access_token') ? hashParams : queryParams;
     const accessToken = params.get('access_token');
     const refreshToken = params.get('refresh_token');
+
+    if (params.get('error') || hashParams.get('error')) {
+      const message = params.get('error_description') || hashParams.get('error_description') || 'El enlace de acceso ya venció o no es válido.';
+      history.replaceState(history.state, '', location.pathname);
+      throw Error(decodeURIComponent(message.replace(/\+/g, ' ')));
+    }
     if (!accessToken || !refreshToken) return null;
 
     const expiresIn = Number(params.get('expires_in') || 3600);
@@ -83,8 +91,8 @@ window.BD = (() => {
     };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
-    const type = params.get('type') || new URLSearchParams(location.search).get('type') || 'invite';
-    history.replaceState(history.state, '', location.pathname + location.search);
+    const type = params.get('type') || queryParams.get('auth') || 'invite';
+    history.replaceState(history.state, '', location.pathname);
     return type;
   }
 
