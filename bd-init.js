@@ -28,6 +28,7 @@
     }
 
     const categories = Array.isArray(result.categorias) ? result.categorias : [];
+    window.BD_CATEGORIAS = categories.map(category => ({ id: category.id, nombre: category.nombre }));
     const categoryNames = new Map(categories.map(category => [category.id, category.nombre]));
     const products = Array.isArray(result.productos) ? result.productos : [];
 
