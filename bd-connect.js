@@ -220,6 +220,7 @@ window.BD = (() => {
   async function signOut() {
     const token = session?.access_token;
     session = null;
+    BIZ = null;
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_e) {}
     if (token) {
       try {
