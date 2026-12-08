@@ -1,5 +1,5 @@
-/* Barrio Digital · Doña Estela · prototipo local con persistencia localStorage.
-   NO es autenticación ni base de datos de producción. */
+/* Barrio Digital · Doña Estela · cliente conectado al backend central.
+   La sesión, permisos, catálogo, mesas, caja y empleados se validan en Supabase. */
 const seed=[];
 const defaults={products:seed.map((x,i)=>({id:i+1,cat:x[0],name:x[1],price:x[2],image:x[3],description:x[4],active:true})),tables:[],orders:[],events:[],settings:{name:'Doña Estela',address:'',phone:'3111023245',facebook:'',instagram:'',tiktok:'',baseUrl:''},nextFolio:1};
 const safeStorage={get(){try{return localStorage.getItem('bd_client_app_v24')}catch(e){return null}},set(value){try{localStorage.setItem('bd_client_app_v24',value)}catch(e){console.warn('No se pudo guardar localmente:',e)}}};
