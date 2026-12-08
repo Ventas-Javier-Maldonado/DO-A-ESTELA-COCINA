@@ -532,7 +532,13 @@ async function saveProduct(){let p=product($('#editProduct').value);p.name=$('#e
 async function newProduct(){let name=prompt('Nombre del nuevo producto o postre:');if(!name||!name.trim())return;let cat=prompt('Categoría del producto:','Postres');if(!cat||!cat.trim())return;if(!s.authVerified||!window.BD)return note('Inicia sesión para agregar productos al catálogo central.');const id=Math.max(0,...data.products.map(x=>x.id))+1;const item={id,cat:cat.trim(),name:name.trim(),price:null,image:'',description:'',active:false};try{await BD.patchProduct(item);data.products.push(item);save();render();$('#editProduct').value=id;fillProduct();note('Producto creado en Supabase como borrador.');}catch(e){note('No se pudo crear el producto: '+e.message)}}
 function saveSettings(){Object.keys(data.settings).filter(k=>$('#setting_'+k)).forEach(k=>data.settings[k]=$('#setting_'+k).value.trim());save();note('Configuración guardada localmente.')}
 function saveBaseUrl(){data.settings.baseUrl=$('#baseUrl').value.trim();save();note('Dirección pública guardada.')}
-function qrUrl(n){let base=data.settings.baseUrl.replace(/\/$/,'');return base+'/?mesa='+n}
+function qrUrl(n){
+  const base=data.settings.baseUrl||window.BD_CONFIG.publicMenuUrl||location.href;
+  const url=new URL(base,location.href);
+  if(window.BD_CATALOGO_SLUG)url.searchParams.set('catalogo',window.BD_CATALOGO_SLUG);
+  url.searchParams.set('mesa',String(n));
+  return url.toString();
+}
 // V20: Supabase es la fuente única para TODAS las pantallas del personal.
 // No mostrar como disponibles mesas guardadas en el navegador mientras falte la sincronización.
 let lastRemoteTablesSnapshot='',latestTableRequest=0,latestTableApplied=0,rerenderSharedTables=false;
@@ -542,6 +548,10 @@ async function loadCatalogFromServer(){
   if(!panel?.ok)throw Error('Supabase no devolvió el catálogo administrativo.');
   const categories=Array.isArray(panel.categorias)?panel.categorias:[];
   window.BD_CATEGORIAS=categories;
+  window.BD_CATALOGO_SLUG=panel.catalogo?.slug||null;
+  if(window.BD_CATALOGO_SLUG&&!data.settings.baseUrl){
+    data.settings.baseUrl=window.BD_CONFIG.publicMenuUrl||location.origin+location.pathname;
+  }
   const categoryNames=new Map(categories.map(item=>[item.id,item.nombre]));
   data.products=(Array.isArray(panel.productos)?panel.productos:[]).map((item,index)=>({
     id:index+1,
