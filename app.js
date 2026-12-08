@@ -545,7 +545,7 @@ async function loadCatalogFromServer(){
     categoryId:item.categoria_id||null,
     cat:categoryNames.get(item.categoria_id)||item.categoria_nombre||'Productos',
     name:item.nombre,
-    price:item.precio==null?null:Number(item.precio),
+    price:item.precio==null||Number(item.precio)<=0?null:Number(item.precio),
     image:'',
     imagen_url:item.imagen_url||'',
     description:item.descripcion||'',
