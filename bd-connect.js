@@ -4,9 +4,9 @@ window.BD = (() => {
   'use strict';
   const cfg = window.BD_CONFIG;
   const BASE = cfg.supabaseUrl.replace(/\/$/, '');
-  const BIZ = cfg.negocioId;
+  let BIZ = null;
   const TIMEOUT = 12000;
-  const SESSION_KEY = 'bd_estela_central_session_v15';
+  const SESSION_KEY = 'bd_estela_central_session_v16';
   let session = null;
   try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
   catch (_e) { session = null; }
@@ -151,11 +151,45 @@ window.BD = (() => {
 
   async function roleFor(user) {
     if (!user?.id) throw Error('No se pudo verificar la identidad.');
-    const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
-    if (!result?.verified || result.user !== user.id) {
-      throw Error('El servidor no confirmó los permisos de Doña Estela.');
+
+    // El negocio se resuelve desde las membresías activas del usuario autenticado.
+    // Nunca se confía en un UUID fijo guardado dentro de la APK o del repositorio.
+    const businesses = await rpc('bd_mis_negocios');
+    if (!Array.isArray(businesses) || businesses.length === 0) {
+      BIZ = null;
+      throw Error('Esta cuenta todavía no tiene un negocio activo asignado por Barrio Administración.');
     }
-    return result;
+
+    const requestedBusiness = new URLSearchParams(location.search).get('negocio');
+    let selected = null;
+
+    if (requestedBusiness) {
+      selected = businesses.find(item => item.negocio_id === requestedBusiness) || null;
+      if (!selected) {
+        BIZ = null;
+        throw Error('La cuenta no tiene autorización para el negocio solicitado.');
+      }
+    } else if (businesses.length === 1) {
+      selected = businesses[0];
+    } else {
+      BIZ = null;
+      throw Error('Esta cuenta tiene acceso a varios negocios. Abre el acceso asignado por Barrio Administración.');
+    }
+
+    BIZ = selected.negocio_id;
+    const result = await rpc('bd_negocio_identidad', { p_negocio_id: BIZ });
+
+    if (!result?.verified || result.user !== user.id) {
+      BIZ = null;
+      throw Error('El servidor no confirmó la membresía activa del negocio.');
+    }
+
+    return {
+      ...result,
+      negocioId: BIZ,
+      negocioNombre: selected.nombre_comercial,
+      catalogoSlug: selected.catalogo_slug || null
+    };
   }
 
   async function signIn(email, password) {
