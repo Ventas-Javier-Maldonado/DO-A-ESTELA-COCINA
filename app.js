@@ -2,7 +2,7 @@
    NO es autenticación ni base de datos de producción. */
 const seed=[];
 const defaults={products:seed.map((x,i)=>({id:i+1,cat:x[0],name:x[1],price:x[2],image:x[3],description:x[4],active:true})),tables:[],orders:[],events:[],settings:{name:'Doña Estela',address:'',phone:'3111023245',facebook:'',instagram:'',tiktok:'',baseUrl:''},nextFolio:1};
-const safeStorage={get(){try{return localStorage.getItem('bd_client_app_v24')}catch(e){return null}},set(value){try{localStorage.setItem('de_v2',value)}catch(e){console.warn('No se pudo guardar localmente:',e)}}};
+const safeStorage={get(){try{return localStorage.getItem('bd_client_app_v24')}catch(e){return null}},set(value){try{localStorage.setItem('bd_client_app_v24',value)}catch(e){console.warn('No se pudo guardar localmente:',e)}}};
 let data;try{data=JSON.parse(safeStorage.get())||JSON.parse(JSON.stringify(defaults))}catch(e){data=JSON.parse(JSON.stringify(defaults))}
 if(!data||!Array.isArray(data.products)||!Array.isArray(data.tables)){data=JSON.parse(JSON.stringify(defaults))}
 if(!Array.isArray(data.flashPromos))data.flashPromos=[];
