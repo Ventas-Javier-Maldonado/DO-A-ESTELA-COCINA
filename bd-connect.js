@@ -121,7 +121,7 @@ window.BD = (() => {
     if (!p?.remoteId || !p?.categoryId) {
       throw Error('No se pudo identificar el producto y su categoría central.');
     }
-    return rpc('bd_catalogo_guardar_producto', {
+    await rpc('bd_catalogo_guardar_producto', {
       p_negocio_id: BIZ,
       p_producto_id: p.remoteId,
       p_datos: {
@@ -131,6 +131,11 @@ window.BD = (() => {
         precio: p.price ?? 0,
         unidad_medida: 'pieza'
       }
+    });
+    return rpc('bd_catalogo_producto_estado', {
+      p_negocio_id: BIZ,
+      p_producto_id: p.remoteId,
+      p_estado: p.active ? 'activo' : 'inactivo'
     });
   }
 
