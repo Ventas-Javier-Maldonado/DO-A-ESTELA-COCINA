@@ -113,10 +113,10 @@ async function login(){
   finally{if(button?.isConnected){button.disabled=false;button.textContent='Ingresar'}}
 }
 function logout(){if(window.BD)BD.signOut();s.staffRole=null;s.staffUser=null;s.authVerified=false;s.authPerms=[];s.demoPreview=false;s.view='menu';s.menuOpen=false;resetSharedTablesView();render()}
-function loginView(){return `<div class="card login"><h2>Acceso del personal</h2><p class="muted">${esc(({mesera:'Mesera',caja:'Caja',admin:'Administrador'})[s.loginRole]||'Personal')}</p><label>Usuario</label><input id="username" autocomplete="username" placeholder="admin, cajera, mesera1 o mesera2"><label>Contraseña</label><div class="inline"><input id="password" type="${s.showPassword?'text':'password'}" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="s.showPassword=!s.showPassword;document.querySelector('#password').type=s.showPassword?'text':'password'" aria-label="Mostrar u ocultar contraseña">◉</button></div><button class="primary" onclick="login()">Ingresar</button><p class="muted">Utiliza la contraseña que estableciste para este usuario en Supabase.</p></div>`}
+function loginView(){return `<div class="card login"><h2>Acceso del personal</h2><p class="muted">${esc(({mesera:'Mesera',caja:'Caja',admin:'Administrador'})[s.loginRole]||'Personal')}</p><label>Usuario</label><input id="username" autocomplete="username" placeholder="correo autorizado de Supabase"><label>Contraseña</label><div class="inline"><input id="password" type="${s.showPassword?'text':'password'}" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="s.showPassword=!s.showPassword;document.querySelector('#password').type=s.showPassword?'text':'password'" aria-label="Mostrar u ocultar contraseña">◉</button></div><button class="primary" onclick="login()">Ingresar</button><p class="muted">Utiliza la contraseña que estableciste para este usuario en Supabase.</p></div>`}
 function categories(){let cats=[...new Set(data.products.filter(x=>x.active).map(x=>x.cat))];let catImage={'Desayunos':1,'Comidas':2,'Cocina económica':2,'Tortas':3,'Bebidas':4,'Pozole y menudo':5,'Postres':6};return `<nav class="catstrip" aria-label="Categorías del menú"><button class="cat-all ${s.category==='Todas'?'active':''}" onclick="category('Todas')"><span>Ver todo<br>el menú</span></button>${cats.map(c=>`<button class="${s.category===c?'active':''}" onclick="category('${esc(c)}')"><img src="assets/categoria_${catImage[c]||1}.webp" alt=""><span>${esc(c)}</span></button>`).join('')}</nav>`}
 function category(x){s.category=x;s.expanded=null;render()}function expand(id){s.expanded=s.expanded===id?null:id;render()}
-function addCart(id){let p=product(id);if(p.price===null)return note('Precio pendiente de confirmar.');let q=Math.max(1,Math.min(99,Number($('#qty'+id)?.value)||1)),obs=$('#obs'+id)?.value||'';s.cart.push({id:p.id,name:p.name,price:p.price,qty:q,obs,origin:s.orderReturnView==='caja'?'Caja':'Cliente QR',sent:false});if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;s.expanded=null;render()}
+function addCart(id){let p=product(id);if(p.price===null)return note('Precio pendiente de confirmar.');let q=Math.max(1,Math.min(99,Number($('#qty'+id)?.value)||1)),obs=$('#obs'+id)?.value||'';s.cart.push({id:p.id,remoteId:p.remoteId,name:p.name,price:p.price,qty:q,obs,origin:s.orderReturnView==='caja'?'Caja':'Cliente QR',sent:false});if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;s.expanded=null;render()}
 function removeCart(i){s.cart.splice(i,1);if(s.orderReturnView==='caja'&&!s.cashSubmitting)s.pendingCashOrderOp=null;render()}function dishRows(mode){return data.products.filter(p=>p.active&&(s.category==='Todas'||p.cat===s.category)).map(p=>dishCard(p,mode)).join('')}
 function menu(){
   const cats = [...new Set(data.products.filter(p => p.active).map(p => p.cat))];
@@ -265,7 +265,7 @@ function addDraft(id,button){
   const quantity=Number($('#qty'+id)?.value||1);
   if(!Number.isInteger(quantity)||quantity<1||quantity>99)return note('Indica una cantidad entre 1 y 99.');
   const obs=$('#obs'+id)?.value||'';
-  s.draft.push({id:p.id,name:p.name,price:p.price,qty:quantity,obs,origin:'Personal',sent:false});
+  s.draft.push({id:p.id,remoteId:p.remoteId,name:p.name,price:p.price,qty:quantity,obs,origin:'Personal',sent:false});
   s.pendingDraftOp=null;
   const panel=document.getElementById('draftPanel');
   if(panel)refreshDraftUI();else render();
@@ -285,7 +285,7 @@ async function sendDraft(){
   if(s.sendingDraft)return;
   if(!s.draft.length)return note('Agrega un producto.');
   if(!s.authVerified||!window.BD)return note('Inicia sesión para enviar el pedido.');
-  const items=structuredClone(s.draft),opId=s.pendingDraftOp||(s.pendingDraftOp=newOperationUUID());
+  const items=structuredClone(s.draft).map(x=>({...x,id:x.remoteId||x.id})),opId=s.pendingDraftOp||(s.pendingDraftOp=newOperationUUID());
   s.sendingDraft=true;
   const panel=document.getElementById('draftPanel');
   const sendBtn=panel?.querySelector('button.primary');
