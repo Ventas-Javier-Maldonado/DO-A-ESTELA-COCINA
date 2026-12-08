@@ -232,26 +232,51 @@ window.BD = (() => {
     }
   }
 
+  async function getCatalogAdmin() {
+    if (!BIZ) throw Error('Primero valida la membresía del negocio.');
+    return rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+  }
+
   async function patchProduct(p) {
-    if (!p?.remoteId || !p?.categoryId) {
-      throw Error('No se pudo identificar el producto y su categoría central.');
+    if (!BIZ) throw Error('Primero valida la membresía del negocio.');
+    if (!p?.name?.trim()) throw Error('Escribe el nombre del producto.');
+
+    let categoryId = p.categoryId || null;
+    if (!categoryId && p.cat?.trim()) {
+      const categories = await rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ });
+      const existing = (categories?.categorias || []).find(
+        item => String(item.nombre).trim().toLowerCase() === p.cat.trim().toLowerCase()
+      );
+      categoryId = existing?.id || await rpc('bd_catalogo_guardar_categoria', {
+        p_negocio_id: BIZ,
+        p_categoria_id: null,
+        p_datos: { nombre: p.cat.trim(), orden: 0 }
+      });
     }
-    await rpc('bd_catalogo_guardar_producto', {
+
+    const productId = await rpc('bd_catalogo_guardar_producto', {
       p_negocio_id: BIZ,
-      p_producto_id: p.remoteId,
+      p_producto_id: p.remoteId || null,
       p_datos: {
-        nombre: p.name,
-        categoria_id: p.categoryId,
+        nombre: p.name.trim(),
+        categoria_id: categoryId,
         descripcion: p.description || '',
         precio: p.price ?? 0,
         unidad_medida: 'pieza'
       }
     });
-    return rpc('bd_catalogo_producto_estado', {
-      p_negocio_id: BIZ,
-      p_producto_id: p.remoteId,
-      p_estado: p.active ? 'activo' : 'inactivo'
-    });
+
+    if (p.active) {
+      await rpc('bd_catalogo_producto_estado', {
+        p_negocio_id: BIZ,
+        p_producto_id: productId,
+        p_estado: 'activo'
+      });
+    }
+
+    p.remoteId = productId;
+    p.categoryId = categoryId;
+    return productId;
   }
 
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
@@ -322,7 +347,7 @@ window.BD = (() => {
 
   return {
     cfg, identity, consumeAuthLink, updatePassword, signIn, signOut, patchProduct, resetPassword, roleFor,
-    getTables, openTable, newTable, placeTableOrder, chargeTable,
+    getCatalogAdmin, getTables, openTable, newTable, placeTableOrder, chargeTable,
     getCashState, getCashAccounts, openCash, registerCashMovement,
     cutCash, createCashOrder, chargeAccount,
     listEmployees, employeeCatalog, employeePermissions,
