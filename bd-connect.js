@@ -150,7 +150,8 @@ window.BD = (() => {
   async function signCatalogImage(path) {
     const safePath = String(path || '').split('/').map(encodeURIComponent).join('/');
     const signed = await call('/storage/v1/object/sign/bd-catalogos/' + safePath, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
-    return signed.signedURL?.startsWith('http') ? signed.signedURL : BASE + '/storage/v1' + signed.signedURL;
+    if (!signed?.signedURL) throw Error('No se pudo generar el enlace seguro de la fotografía.');
+    return signed.signedURL.startsWith('http') ? signed.signedURL : BASE + '/storage/v1' + signed.signedURL;
   }
   async function prepareCatalogImage(file) {
     if (!file) throw Error('Selecciona una fotografía.');
