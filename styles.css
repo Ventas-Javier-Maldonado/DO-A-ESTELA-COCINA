@@ -894,3 +894,55 @@ main{width:100%;max-width:none;margin:0;padding:0}
 .invite-accept-card input{min-height:44px}
 .invite-accept-card .admin-primary{width:100%;margin:16px 0 8px}
 @media(max-width:760px){.admin-shell{padding:12px}.admin-hero{align-items:flex-start;flex-direction:column;gap:17px;padding:24px 19px}.admin-secure-mark{align-self:flex-start}.admin-nav button{min-width:0;flex:1;padding:11px 8px}.admin-section-intro,.admin-list-heading{align-items:stretch;flex-direction:column}.admin-section-intro>button{width:100%}.admin-metrics{gap:7px}.admin-metrics>div{padding:12px 10px}.admin-metrics small{min-height:28px;line-height:1.3}.admin-metrics strong{font-size:24px}.admin-form-grid{grid-template-columns:1fr;gap:2px}.admin-form-full{grid-column:auto}.admin-search{width:100%}.admin-employee-card{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:11px}.admin-avatar{width:40px;height:40px}.admin-employee-info strong{font-size:13px}.admin-employee-actions{grid-column:1/-1;padding-top:7px;border-top:1px solid #eee5d8}.admin-employee-actions button{flex:1}.admin-workspace{padding:14px 11px}.admin-permission-row{padding:10px}}
+
+
+/* V25 · Mesas premium y solicitud de cuenta a Caja. */
+.premium-module{width:min(1420px,100%);margin:0 auto;padding:clamp(14px,2.5vw,34px);color:#243b30}
+.premium-module-hero{position:relative;overflow:hidden;padding:clamp(24px,3vw,42px);border:1px solid #b99a68;border-radius:18px;background:radial-gradient(ellipse at 92% 12%,#65745c55,transparent 32%),linear-gradient(112deg,#18382d,#244638 68%,#172e25);color:#fff8eb;box-shadow:0 16px 42px #1b30251a}
+.premium-module-hero:after{content:"";position:absolute;right:-22px;top:-28px;width:220px;height:220px;border:1px solid #d8bd8055;border-radius:50%;box-shadow:0 0 0 15px #d8bd800b,0 0 0 31px #d8bd8008}
+.premium-kicker{display:block;color:#cdb27d;font-size:10px;font-weight:700;letter-spacing:2px}
+.premium-module-hero h2{margin:10px 0 7px;color:#fff8eb;font-family:Georgia,serif;font-size:clamp(30px,4vw,48px);font-weight:500}
+.premium-module-hero p{margin:0;color:#e8deca;font-size:13px}
+.premium-table-layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,1.4fr);gap:18px;margin-top:18px;align-items:start}
+.premium-table-picker,.premium-account-panel{border:1px solid #e3d6c2;border-radius:15px;background:#fffdf8;box-shadow:0 8px 25px #382a1709}
+.premium-table-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:16px}
+.premium-section-label{grid-column:1/-1;padding:0 2px 8px;color:#85745e;font-size:10px;font-weight:700;letter-spacing:1.5px}
+.premium-table-tile{display:grid;gap:5px;min-width:0;padding:12px 9px;border:1px solid #e5dac9;border-radius:10px;background:#fbf7ef;color:#294235;text-align:left;cursor:pointer}
+.premium-table-tile span{font-family:Georgia,serif;font-size:15px}
+.premium-table-tile small{font-size:10px;color:#817460}
+.premium-table-tile b{font-size:12px;color:#6f2029}
+.premium-table-tile.selected{border-color:#b9955b;background:#f5ecdc;box-shadow:0 0 0 2px #bd9a6020}
+.premium-table-tile.bill-request{border-color:#9c5b4d;background:#fff4ed}
+.premium-account-panel{padding:clamp(17px,2.5vw,28px);background:linear-gradient(135deg,#fffdf8,#fbf7ef)}
+.premium-account-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid #e9dece}
+.premium-account-heading h3{margin:5px 0;color:#1b392e;font-family:Georgia,serif;font-size:30px;font-weight:500}
+.premium-account-heading small{color:#837561;font-size:11px}
+.premium-status{padding:7px 10px;border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap}
+.premium-status.pending{background:#f4e6df;color:#873e32}
+.premium-status.occupied{background:#e8efe8;color:#37634a}
+.premium-status.free{background:#eeeae1;color:#716b60}
+.premium-consumption-head,.premium-consumption-row{display:grid;grid-template-columns:minmax(0,1fr) 54px 100px;gap:10px;align-items:center}
+.premium-consumption-head{padding:14px 0 9px;color:#8a7b66;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.premium-consumption-row{padding:12px 0;border-top:1px solid #eee5d9;color:#34483a;font-size:12px}
+.premium-consumption-row>span:first-child{display:grid;gap:4px}
+.premium-consumption-row small{color:#95846d;font-size:10px}
+.premium-consumption-row>b{text-align:right;color:#6f2029}
+.premium-account-total{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:13px;padding:17px 0;border-top:1px solid #c9b38e}
+.premium-account-total span{color:#726653;font-size:12px}
+.premium-account-total strong{color:#6f2029;font-family:Georgia,serif;font-size:29px;font-weight:500}
+.premium-account-actions{display:flex;gap:9px;flex-wrap:wrap}
+.premium-primary,.premium-secondary{min-height:42px;padding:10px 17px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.premium-primary{border:1px solid #18382d;background:#18382d;color:#fff8eb}
+.premium-secondary{border:1px solid #bd9a60;background:#fffaf1;color:#4a4438}
+.premium-secondary:disabled{opacity:.65;cursor:default}
+.premium-account-note{margin:13px 0 0;color:#857763;font-size:11px;line-height:1.5}
+.premium-empty-state{padding:42px 15px;text-align:center}
+.premium-empty-state strong{font-family:Georgia,serif;font-size:21px;font-weight:500;color:#1b392e}
+.premium-empty-state p{color:#837561;font-size:12px}
+.cash-bill-alert{margin:15px 0;padding:15px;border:1px solid #c89c70;border-left:4px solid #8b4a3d;border-radius:12px;background:linear-gradient(120deg,#fff7ed,#fffdf8)}
+.cash-bill-alert>div:first-child strong{display:block;margin:4px 0;color:#6f2029;font-family:Georgia,serif;font-size:21px;font-weight:500}
+.cash-bill-alert>div:first-child small{color:#94734d;font-size:9px;letter-spacing:1.5px;font-weight:700}
+.cash-bill-alert p{margin:3px 0 10px;color:#817460;font-size:11px}
+.cash-bill-request{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #e4d5c2;border-radius:8px;background:#fffdf8;color:#304637;font-size:12px;text-align:left}
+.cash-bill-request span{color:#7a2630;font-weight:700}
+@media(max-width:760px){.premium-table-layout{grid-template-columns:1fr}.premium-table-picker{grid-template-columns:repeat(3,minmax(0,1fr));padding:11px;gap:7px}.premium-table-tile{padding:10px 7px}.premium-table-tile span{font-size:13px}.premium-account-heading h3{font-size:26px}.premium-consumption-head,.premium-consumption-row{grid-template-columns:minmax(0,1fr) 42px 82px}.premium-account-total strong{font-size:25px}}
