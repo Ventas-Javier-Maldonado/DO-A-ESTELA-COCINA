@@ -516,8 +516,8 @@ function flashCustomer(){
 
   return `<section class="customer-offer">
     <div class="offer-banner">
-      <strong>PARA LOS PRÓXIMOS<br><em>30 MINUTOS</em></strong>
-      <p>Si haces tu pedido dentro del plazo de la oferta, podrás aprovechar el precio especial. Sujeto a disponibilidad y confirmación.</p>
+      <strong>PROMOCIONES<br><em>FLASH</em></strong>
+      <p>Precios especiales por tiempo y unidades limitadas. La vigencia se valida al enviar tu pedido.</p>
     </div>
     <div class="offer-list">${promos.map(f => {
       const p = product(f.productId);
