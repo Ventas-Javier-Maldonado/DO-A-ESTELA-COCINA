@@ -139,6 +139,38 @@ window.BD = (() => {
     });
   }
 
+
+  async function getCatalogPanel() { return rpc('bd_catalogo_obtener_panel', { p_negocio_id: BIZ }); }
+  async function getPromotionImages() { return rpc('bd_catalogo_promociones_imagenes', { p_negocio_id: BIZ }); }
+  async function saveCatalogProduct(id, data) { return rpc('bd_catalogo_guardar_producto', { p_negocio_id: BIZ, p_producto_id: id || null, p_datos: data }); }
+  async function setCatalogProductState(id, state) { return rpc('bd_catalogo_producto_estado', { p_negocio_id: BIZ, p_producto_id: id, p_estado: state }); }
+  async function setCatalogProductPublished(id, published) { return rpc('bd_catalogo_producto_publicacion', { p_negocio_id: BIZ, p_producto_id: id, p_publicado: Boolean(published) }); }
+  async function savePromotion(id, data) { return rpc('bd_catalogo_promocion_guardar', { p_negocio_id: BIZ, p_promocion_id: id || null, p_datos: data }); }
+  async function setPromotionState(id, state) { return rpc('bd_catalogo_promocion_estado', { p_negocio_id: BIZ, p_promocion_id: id, p_estado: state }); }
+  async function signCatalogImage(path) {
+    const safePath = String(path || '').split('/').map(encodeURIComponent).join('/');
+    const signed = await call('/storage/v1/object/sign/bd-catalogos/' + safePath, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
+    return signed.signedURL?.startsWith('http') ? signed.signedURL : BASE + '/storage/v1' + signed.signedURL;
+  }
+  async function uploadCatalogImage(productId, file, alt = '') {
+    if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) throw Error('Usa una foto JPG, PNG o WebP de máximo 8 MB.');
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = BIZ + '/' + productId + '/' + crypto.randomUUID() + '.' + ext;
+    const safePath = path.split('/').map(encodeURIComponent).join('/');
+    await call('/storage/v1/object/bd-catalogos/' + safePath, { method: 'POST', body: file, headers: { 'Content-Type': file.type, 'x-upsert': 'true' } });
+    await rpc('bd_catalogo_imagen_registrar', { p_negocio_id: BIZ, p_producto_id: productId, p_ruta_storage: path, p_texto_alternativo: alt || null, p_es_principal: true });
+    return { path, url: await signCatalogImage(path) };
+  }
+  async function uploadPromotionImage(promotionId, productId, file) {
+    if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) throw Error('Usa una foto JPG, PNG o WebP de máximo 8 MB.');
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = BIZ + '/' + productId + '/promociones/' + promotionId + '/' + crypto.randomUUID() + '.' + ext;
+    const safePath = path.split('/').map(encodeURIComponent).join('/');
+    await call('/storage/v1/object/bd-catalogos/' + safePath, { method: 'POST', body: file, headers: { 'Content-Type': file.type, 'x-upsert': 'true' } });
+    await rpc('bd_catalogo_promocion_imagen_guardar', { p_negocio_id: BIZ, p_promocion_id: promotionId, p_producto_id: productId, p_ruta_storage: path });
+    return { path, url: await signCatalogImage(path) };
+  }
+
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
   async function getQrTables() { return rpc('bd_mesas_qr_listar', { p_negocio_id: BIZ }); }
   async function createQrTableOrder(token, items, operationId, notes = '') { return rpc('bd_qr_pedido_crear', { p_qr_token: token, p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '' })), p_operacion_id: operationId, p_notas: notes || null }); }
@@ -250,6 +282,7 @@ window.BD = (() => {
 
   return {
     cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
+    getCatalogPanel, getPromotionImages, saveCatalogProduct, setCatalogProductState, setCatalogProductPublished, savePromotion, setPromotionState, signCatalogImage, uploadCatalogImage, uploadPromotionImage,
     getTables, getQrTables, createQrTableOrder, getReports, getKitchenInventory, saveIngredient, moveIngredient, saveRecipe, openTable, newTable, placeTableOrder, requestTableBill, chargeTable,
     getInventoryProducts, getInventoryMovements, registerInventoryMovement,
     getEmployees, getEmployeeCatalogs, getAvailableRoles, getEmployeePermissions,
