@@ -54,7 +54,25 @@
       };
     });
 
-    data.flashPromos = [];
+    data.flashPromos = (Array.isArray(result.promociones) ? result.promociones : [])
+      .filter(promo => promo.tipo_promocion === 'precio_especial' && Array.isArray(promo.productos) && promo.productos.length)
+      .map(promo => {
+        const linkedProduct = data.products.find(product => product.remoteId === promo.productos[0]);
+        if (!linkedProduct) return null;
+        return {
+          id: promo.id,
+          productId: linkedProduct.id,
+          price: Number(promo.valor),
+          start: promo.fecha_inicio,
+          end: promo.fecha_fin,
+          limit: promo.limite_usos_total == null ? 999999 : Number(promo.limite_usos_total),
+          used: Number(promo.usos_realizados || 0),
+          enabled: true,
+          imagen_url: promo.imagen_url || '',
+          name: promo.nombre,
+          description: promo.descripcion || ''
+        };
+      }).filter(Boolean);
     window.BD_CATALOGO_ESTADO = "conectado";
     window.BD_CATALOGO_NOMBRE = result.catalogo?.nombre || result.negocio?.nombre || "Doña Estela";
     window.BD_CATALOGO_MOSTRAR_PRECIOS = result.catalogo?.mostrar_precios === true;
