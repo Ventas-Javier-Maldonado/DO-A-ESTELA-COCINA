@@ -180,7 +180,7 @@ window.BD = (() => {
     return { path, url: await signCatalogImage(path) };
   }
   async function uploadPromotionImage(promotionId, productId, file) {
-    if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) throw Error('Usa una foto JPG, PNG o WebP de máximo 8 MB.');
+    file = await prepareCatalogImage(file);
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = BIZ + '/' + productId + '/promociones/' + promotionId + '/' + crypto.randomUUID() + '.' + ext;
     const safePath = path.split('/').map(encodeURIComponent).join('/');
