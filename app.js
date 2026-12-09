@@ -613,6 +613,7 @@ document.addEventListener('focusout',()=>{
 // Comprueba la cuenta compartida también al entrar a una pantalla y al volver a la pestaña.
 setInterval(()=>{
   if(s.authVerified&&['mesera','caja','admin'].includes(s.view))void syncNow();
+  if(s.authVerified&&s.view==='admin'&&s.adminTab==='inventario'&&!s.inventoryLoading)void loadInventory();
 },4000);
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&s.authVerified)void syncNow();
