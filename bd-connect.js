@@ -173,7 +173,7 @@ window.BD = (() => {
 
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
   async function getQrTables() { return rpc('bd_mesas_qr_listar', { p_negocio_id: BIZ }); }
-  async function createQrTableOrder(token, items, operationId, notes = '') { return rpc('bd_qr_pedido_crear', { p_qr_token: token, p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '' })), p_operacion_id: operationId, p_notas: notes || null }); }
+  async function createQrTableOrder(token, items, operationId, notes = '') { return rpc('bd_qr_pedido_crear', { p_qr_token: token, p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '', promo_id: x.promoId || x.flashId || null })), p_operacion_id: operationId, p_notas: notes || null }); }
   async function getReports(from, to) { return rpc('bd_reportes_resumen', { p_negocio_id: BIZ, p_desde: from, p_hasta: to }); }
   async function getKitchenInventory() { return rpc('bd_insumos_listar', { p_negocio_id: BIZ }); }
   async function saveIngredient(id, data) { return rpc('bd_insumo_guardar', { p_negocio_id: BIZ, p_insumo_id: id || null, p_datos: data }); }
