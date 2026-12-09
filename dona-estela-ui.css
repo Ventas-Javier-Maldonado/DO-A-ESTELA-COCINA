@@ -1,0 +1,492 @@
+/* Doña Estela · Interfaz unificada 27.5
+   Ajustes de jerarquía visual para administración y menú público.
+   Se conserva la portada aprobada y la identidad vino, verde, marfil y oro. */
+
+.admin-shell{
+  width:min(1480px,100%);
+  margin:0 auto;
+  padding:clamp(14px,2vw,28px);
+}
+.admin-hero{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-direction:row;
+  gap:22px;
+  padding:clamp(22px,3vw,36px);
+  border:1px solid #b99a68;
+  border-radius:15px;
+  background:linear-gradient(112deg,#18382d,#294b3c 72%,#182f27);
+}
+.admin-hero h2{
+  margin:8px 0 5px;
+  color:#fff8eb;
+  font:500 clamp(27px,3vw,38px) Georgia,serif;
+}
+.admin-hero p{
+  margin:0;
+  color:#e9dfce;
+  font-size:12px;
+}
+.admin-secure-mark{
+  align-self:center;
+  white-space:nowrap;
+}
+.admin-nav{
+  display:flex;
+  gap:5px;
+  margin:14px 0;
+  padding:5px;
+  border:1px solid #e4d8c6;
+  border-radius:10px;
+  background:#f2ebdf;
+}
+.admin-nav button{
+  min-width:0;
+  padding:10px 16px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:#526457;
+  font-size:12px;
+}
+.admin-nav button.active{
+  background:#1d4031;
+  color:#fff8eb;
+  box-shadow:none;
+}
+.admin-home{
+  padding:clamp(16px,2.2vw,28px);
+  border:1px solid #e3d8c7;
+  border-radius:13px;
+  background:#fffdf8;
+}
+.admin-home-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:15px;
+}
+.admin-home-heading h3{
+  margin:5px 0;
+  color:#1d3e30;
+  font:500 clamp(23px,2.4vw,30px) Georgia,serif;
+}
+.admin-home-heading p,
+.admin-home-section-title p{
+  margin:0;
+  color:#817460;
+  font-size:11px;
+}
+.admin-home-sync{
+  padding:7px 10px;
+  border:1px solid #d6e2d5;
+  border-radius:20px;
+  background:#eff5ee;
+  color:#42654b;
+  font-size:10px;
+  white-space:nowrap;
+}
+.admin-home-sync.is-error{
+  border-color:#e7c9c5;
+  background:#fff1ee;
+  color:#8a3439;
+}
+.admin-home-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:20px 0 24px;
+}
+.admin-home-stats article{
+  display:grid;
+  gap:7px;
+  padding:15px 17px;
+  border:1px solid #e9dfd1;
+  border-radius:9px;
+  background:#faf7f0;
+}
+.admin-home-stats small{
+  color:#827460;
+  font-size:10px;
+}
+.admin-home-stats strong{
+  color:#1d4031;
+  font:500 27px Georgia,serif;
+}
+.admin-home-stats strong span{
+  color:#96866f;
+  font:400 14px Arial,sans-serif;
+}
+.admin-home-warning{
+  padding:10px 12px;
+  border:1px solid #e8d2b5;
+  border-radius:8px;
+  background:#fff7e9;
+  color:#795c35;
+  font-size:11px;
+}
+.admin-home-section-title{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  margin:20px 0 11px;
+}
+.admin-home-section-title h4{
+  margin:0 0 4px;
+  color:#254334;
+  font:500 19px Georgia,serif;
+}
+.admin-home-section-title>button{
+  border:0;
+  background:transparent;
+  color:#762630;
+  font-size:11px;
+}
+.admin-home-modules{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.admin-home-module{
+  display:flex;
+  min-height:132px;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+  padding:15px;
+  border:1px solid #e6dccd;
+  border-radius:10px;
+  background:#fffefa;
+  color:#2d4637;
+  text-align:left;
+}
+.admin-home-module:hover{
+  border-color:#c5a36a;
+  background:#fbf7ef;
+}
+.admin-home-module>strong{
+  color:#1d4031;
+  font:500 18px Georgia,serif;
+}
+.admin-home-module>span{
+  color:#817460;
+  font-size:11px;
+  line-height:1.45;
+}
+.admin-home-module>b{
+  display:flex;
+  justify-content:space-between;
+  width:100%;
+  margin-top:auto;
+  color:#762630;
+  font-size:10px;
+}
+.admin-home-module i{
+  font-size:16px;
+  font-style:normal;
+}
+.admin-home-tables-title{
+  margin-top:25px;
+}
+.admin-home-open-tables{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:8px;
+}
+.admin-home-open-tables>button{
+  display:grid;
+  gap:5px;
+  padding:11px 12px;
+  border:1px solid #e6dccd;
+  border-radius:8px;
+  background:#fffefa;
+  text-align:left;
+}
+.admin-home-open-tables>button span{
+  color:#304638;
+  font-size:11px;
+}
+.admin-home-open-tables>button strong{
+  color:#762630;
+  font:500 19px Georgia,serif;
+}
+.admin-home-open-tables>button small{
+  color:#8a7c68;
+  font-size:10px;
+}
+.admin-home-empty{
+  grid-column:1/-1;
+  padding:15px;
+  border:1px dashed #ddd0bc;
+  border-radius:8px;
+  color:#8a7c68;
+  font-size:11px;
+  text-align:center;
+}
+.admin-footer{
+  padding:13px 4px 2px;
+  color:#8b7d6a;
+  font-size:10px;
+  text-align:center;
+}
+
+/* Menú público: fotos y fichas equilibradas, sin bloques gigantes. */
+.customer .menu-category{
+  width:min(1480px,100%);
+  margin:0 auto;
+  padding:0 clamp(14px,2.4vw,34px) 24px;
+}
+.customer .menu-category>h2{
+  margin:0 0 12px;
+  padding:10px 15px;
+  border-left-width:4px;
+  border-radius:7px;
+  font-size:clamp(19px,2vw,26px);
+}
+.customer .menu-category .list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:0;
+}
+.customer .dish-complete{
+  border-radius:11px;
+  box-shadow:0 3px 12px #301f1710;
+}
+.customer .dish-photo{
+  height:clamp(145px,14vw,205px);
+}
+.customer .dish-content{
+  gap:8px;
+  padding:13px;
+}
+.customer .dish-title-row h3{
+  font-size:clamp(16px,1.25vw,19px);
+}
+.customer .dish-price{
+  font-size:15px;
+}
+.customer .dish-description{
+  min-height:34px;
+  font-size:11px;
+  line-height:1.45;
+}
+.customer .dish-order{
+  grid-template-columns:68px minmax(0,1fr);
+  gap:8px;
+  padding-top:9px;
+}
+.customer .dish-order label{
+  gap:4px;
+  font-size:10px;
+}
+.customer .dish-order input,
+.customer .dish-order textarea{
+  min-height:35px;
+  padding:7px;
+  font-size:11px;
+}
+.customer .dish-add{
+  grid-column:1/-1;
+  justify-self:end;
+  min-width:0!important;
+  max-width:none!important;
+  width:auto!important;
+  height:36px;
+  padding:7px 13px!important;
+  font-size:11px!important;
+}
+.customer .all-menu-tools{
+  position:sticky;
+  top:0;
+  z-index:8;
+  gap:6px;
+  padding:10px 12px;
+  border-bottom:1px solid #e6d8c4;
+  background:#f7ecddf2;
+  backdrop-filter:blur(8px);
+}
+.customer .all-menu-tools button{
+  padding:8px 12px;
+  font-size:11px;
+}
+.customer .cart-float{
+  width:auto!important;
+  height:auto!important;
+  min-height:46px;
+  right:14px;
+  bottom:14px;
+  flex-direction:row;
+  gap:9px;
+  padding:9px 14px!important;
+  border:1px solid #c5a36a!important;
+  border-radius:9px!important;
+  background:#751d25!important;
+  box-shadow:0 5px 18px #20130735;
+  font-size:12px;
+}
+.customer .cart-float .cart-title{
+  font-size:12px;
+}
+.customer .cart-float b{
+  padding:2px 7px;
+  font-size:11px;
+}
+.customer .cart-float .cart-total{
+  font-size:12px;
+}
+.customer .flash-block{
+  margin:12px clamp(14px,2.4vw,34px);
+  border-radius:10px;
+  box-shadow:none;
+}
+.customer .flash-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.customer .flash-item{
+  gap:10px;
+  padding:8px;
+}
+.customer .flash-item img{
+  width:82px;
+  height:76px;
+}
+.customer .flash-item b{
+  font-size:14px;
+}
+.customer .flash-item button{
+  padding:8px 10px;
+  font-size:10px;
+}
+@media(max-width:1050px){
+  .customer .menu-category .list{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .admin-home-modules{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:760px){
+  .admin-hero{
+    align-items:flex-start;
+    flex-direction:column;
+    padding:21px 17px;
+  }
+  .admin-secure-mark{
+    align-self:flex-start;
+  }
+  .admin-home{
+    padding:14px;
+  }
+  .admin-home-heading{
+    flex-direction:column;
+  }
+  .admin-home-stats{
+    gap:7px;
+  }
+  .admin-home-stats article{
+    padding:11px 9px;
+  }
+  .admin-home-stats small{
+    min-height:26px;
+    line-height:1.3;
+  }
+  .admin-home-stats strong{
+    font-size:22px;
+  }
+  .admin-home-modules{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .admin-home-module{
+    min-height:125px;
+    padding:11px;
+  }
+  .admin-home-module>strong{
+    font-size:16px;
+  }
+  .admin-home-module>span{
+    font-size:10px;
+  }
+  .admin-home-open-tables{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .customer .menu-category .list{
+    grid-template-columns:1fr;
+    gap:9px;
+  }
+  .customer .dish-complete{
+    display:grid;
+    grid-template-columns:116px minmax(0,1fr);
+    align-items:stretch;
+  }
+  .customer .dish-photo{
+    height:100%;
+    min-height:136px;
+  }
+  .customer .dish-content{
+    min-width:0;
+    padding:10px;
+  }
+  .customer .dish-title-row{
+    gap:7px;
+  }
+  .customer .dish-title-row h3{
+    font-size:15px;
+  }
+  .customer .dish-price{
+    font-size:12px;
+  }
+  .customer .dish-description{
+    min-height:0;
+    font-size:10px;
+  }
+  .customer .dish-order{
+    grid-template-columns:54px minmax(0,1fr);
+    gap:6px;
+  }
+  .customer .dish-order label{
+    font-size:9px;
+  }
+  .customer .dish-order input,
+  .customer .dish-order textarea{
+    min-height:31px;
+    padding:6px;
+    font-size:10px;
+  }
+  .customer .dish-add{
+    height:32px;
+    padding:6px 10px!important;
+    font-size:10px!important;
+  }
+  .customer .flash-grid{
+    grid-template-columns:1fr;
+  }
+  .customer .flash-item img{
+    width:72px;
+    height:68px;
+  }
+}
+@media(max-width:420px){
+  .admin-home-modules{
+    grid-template-columns:1fr 1fr;
+  }
+  .admin-home-module{
+    min-height:132px;
+  }
+  .customer .dish-complete{
+    grid-template-columns:96px minmax(0,1fr);
+  }
+  .customer .dish-content{
+    gap:6px;
+  }
+  .customer .dish-title-row{
+    flex-direction:column;
+  }
+  .customer .dish-price{
+    font-size:12px;
+  }
+}
