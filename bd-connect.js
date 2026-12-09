@@ -160,6 +160,11 @@ window.BD = (() => {
     });
   }
 
+  async function getInventoryProducts() { return rpc('bd_listar_productos', { p_negocio_id: BIZ }); }
+  async function getInventoryMovements() { return rpc('bd_listar_movimientos_inventario', { p_negocio_id: BIZ }); }
+  async function registerInventoryMovement(productId, type, quantity, reason, reference) {
+    return rpc('bd_registrar_movimiento_inventario', { p_negocio_id: BIZ, p_producto_id: productId, p_tipo: type, p_cantidad: quantity, p_motivo: reason || null, p_referencia: reference || null });
+  }
   async function getCashState() { return rpc('bd_caja_estado', { p_negocio_id: BIZ }); }
   async function getCashAccounts() { return rpc('bd_caja_cuentas_abiertas', { p_negocio_id: BIZ }); }
 
@@ -205,6 +210,7 @@ window.BD = (() => {
   return {
     cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
     getTables, openTable, newTable, placeTableOrder, chargeTable,
+    getInventoryProducts, getInventoryMovements, registerInventoryMovement,
     getCashState, getCashAccounts, openCash, registerCashMovement,
     cutCash, createCashOrder, chargeAccount
   };
