@@ -1099,3 +1099,7 @@ main{width:100%;max-width:none;margin:0;padding:0}
 .cash-search-label{display:block;margin:18px 0 6px;color:#776a56;font-size:11px}
 .cash-search{width:100%;max-width:560px;min-height:40px;padding:9px 12px;border:1px solid #ded3c3;border-radius:8px;background:#fffdf8}
 @media(max-width:760px){.cash-status{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px}.cash-status-actions{grid-column:1/-1}.cash-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cash-summary-grid>div{padding:10px}.cash-summary-grid strong{font-size:19px}}
+
+.catalog-promo-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.promo-photo-replace{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:8px 10px;border:1px solid #c9b487;border-radius:7px;background:#fbf5e9;color:#4b432f!important;font-size:10px!important;cursor:pointer}
+.promo-photo-replace input{display:none!important}
