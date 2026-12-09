@@ -140,6 +140,13 @@ window.BD = (() => {
   }
 
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
+  async function getQrTables() { return rpc('bd_mesas_qr_listar', { p_negocio_id: BIZ }); }
+  async function createQrTableOrder(token, items, operationId, notes = '') { return rpc('bd_qr_pedido_crear', { p_qr_token: token, p_items: items.map(x => ({ id: x.remoteId || x.id, qty: x.qty, obs: x.obs || '' })), p_operacion_id: operationId, p_notas: notes || null }); }
+  async function getReports(from, to) { return rpc('bd_reportes_resumen', { p_negocio_id: BIZ, p_desde: from, p_hasta: to }); }
+  async function getKitchenInventory() { return rpc('bd_insumos_listar', { p_negocio_id: BIZ }); }
+  async function saveIngredient(id, data) { return rpc('bd_insumo_guardar', { p_negocio_id: BIZ, p_insumo_id: id || null, p_datos: data }); }
+  async function moveIngredient(id, type, quantity, reason, reference) { return rpc('bd_insumo_movimiento', { p_negocio_id: BIZ, p_insumo_id: id, p_tipo: type, p_cantidad: quantity, p_motivo: reason || null, p_referencia: reference || null }); }
+  async function saveRecipe(productId, details, notes) { return rpc('bd_receta_guardar', { p_negocio_id: BIZ, p_producto_id: productId, p_detalles: details, p_notas: notes || null }); }
   async function requestTableBill(number) { return rpc('bd_mesa_solicitar_cuenta', { p_negocio_id: BIZ, p_numero: number }); }
   async function openTable(number) { return rpc('bd_mesa_abrir', { p_negocio_id: BIZ, p_numero: number }); }
   async function newTable(name) { return rpc('bd_mesa_agregar', { p_negocio_id: BIZ, p_nombre: name || null }); }
@@ -243,7 +250,7 @@ window.BD = (() => {
 
   return {
     cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
-    getTables, openTable, newTable, placeTableOrder, requestTableBill, chargeTable,
+    getTables, getQrTables, createQrTableOrder, getReports, getKitchenInventory, saveIngredient, moveIngredient, saveRecipe, openTable, newTable, placeTableOrder, requestTableBill, chargeTable,
     getInventoryProducts, getInventoryMovements, registerInventoryMovement,
     getEmployees, getEmployeeCatalogs, getAvailableRoles, getEmployeePermissions,
     setEmployeePermission, setEmployeeStatus, updateEmployeeProfile, inviteEmployee, completeInvitePassword,
