@@ -946,3 +946,81 @@ main{width:100%;max-width:none;margin:0;padding:0}
 .cash-bill-request{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #e4d5c2;border-radius:8px;background:#fffdf8;color:#304637;font-size:12px;text-align:left}
 .cash-bill-request span{color:#7a2630;font-weight:700}
 @media(max-width:760px){.premium-table-layout{grid-template-columns:1fr}.premium-table-picker{grid-template-columns:repeat(3,minmax(0,1fr));padding:11px;gap:7px}.premium-table-tile{padding:10px 7px}.premium-table-tile span{font-size:13px}.premium-account-heading h3{font-size:26px}.premium-consumption-head,.premium-consumption-row{grid-template-columns:minmax(0,1fr) 42px 82px}.premium-account-total strong{font-size:25px}}
+
+/* V26 · Despensa, recetas, reportes y QR. */
+.inventory-premium,.qr-workspace,.reports-workspace{width:min(1380px,100%);margin:0 auto;padding:clamp(14px,2.5vw,32px);color:#273e32}
+.inventory-hero,.qr-hero,.reports-hero{position:relative;overflow:hidden;padding:clamp(24px,3vw,40px);border:1px solid #b99a68;border-radius:18px;background:radial-gradient(ellipse at 90% 8%,#d5bb7d25,transparent 30%),linear-gradient(112deg,#18382d,#294b3c 70%,#182f27);color:#fff8eb}
+.inventory-hero h2,.qr-hero h2,.reports-hero h2{margin:9px 0;color:#fff8eb;font:500 clamp(29px,4vw,44px) Georgia,serif}
+.inventory-hero p,.qr-hero p,.reports-hero p{margin:0;color:#e9dfce;font-size:12px;line-height:1.6}
+.inventory-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.inventory-tabs button{padding:10px 16px;border:1px solid #e1d4c0;border-radius:30px;background:#fffdf8;color:#5d655a;font-size:12px}
+.inventory-tabs button.active{border-color:#1e4434;background:#1e4434;color:#fff8eb}
+.inventory-overview,.reports-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.inventory-overview>div,.reports-stats article{display:grid;gap:6px;padding:15px;border:1px solid #e7ddce;border-radius:12px;background:#fffdf8}
+.inventory-overview small,.reports-stats small{color:#8b7b66;font-size:10px}
+.inventory-overview strong,.reports-stats strong{color:#1e4434;font:500 26px Georgia,serif}
+.inventory-subhead{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:22px 0 13px}
+.inventory-subhead h3{margin:5px 0;color:#1c392d;font:500 25px Georgia,serif}
+.inventory-subhead p{margin:0;color:#887b68;font-size:11px}
+.inventory-add,.qr-config button,.qr-print{padding:10px 14px;border:1px solid #b99a68;border-radius:8px;background:#fbf5e9;color:#4a3f2d;font-size:11px;font-weight:700}
+.ingredient-grid,.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px}
+.ingredient-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:15px;border:1px solid #e7ddce;border-radius:12px;background:linear-gradient(145deg,#fffdf8,#fbf7ef)}
+.ingredient-category{color:#9a8054;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.ingredient-card h4{margin:6px 0;color:#263f32;font:500 19px Georgia,serif}
+.ingredient-card small{color:#92836e;font-size:10px}
+.ingredient-stock{display:grid;align-content:center;justify-items:end;color:#6f2029}
+.ingredient-stock strong{font:500 24px Georgia,serif}
+.ingredient-stock.low strong{color:#a04a37}
+.ingredient-card-actions{grid-column:1/-1;padding-top:8px;border-top:1px solid #eee5d8}
+.ingredient-card-actions button{width:100%;padding:8px;border:1px solid #e2d6c5;border-radius:7px;background:#fffaf2;color:#4b5a4c;font-size:10px}
+.inventory-editor{margin:15px 0;padding:clamp(15px,2.2vw,22px);border:1px solid #e2d4bf;border-radius:13px;background:#fffdf8}
+.inventory-editor h3{margin:0 0 14px;color:#1d3a2e;font:500 21px Georgia,serif}
+.inventory-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inventory-editor label,.inventory-editor>label{display:grid;gap:6px;color:#6d604e;font-size:11px}
+.inventory-editor input,.inventory-editor select,.inventory-editor textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #ded3c3;border-radius:7px;background:#fff;color:#2e4437;font-size:12px}
+.inventory-editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.inventory-editor-actions button{padding:10px 15px;border:1px solid #dfd4c4;border-radius:7px;background:#fffaf2;color:#465849;font-size:11px}
+.inventory-primary{border-color:#1d3e30!important;background:#1d3e30!important;color:#fff8eb!important}
+.inventory-primary:disabled{opacity:.5}
+.inventory-footnote{margin:10px 0 0;color:#8c7e6b;font-size:10px;line-height:1.55}
+.inventory-empty{grid-column:1/-1;display:grid;gap:7px;padding:32px 18px;border:1px dashed #d9cbb5;border-radius:12px;background:#fcf9f3;color:#837561;text-align:center;font-size:12px}
+.inventory-empty strong{color:#1d3e30;font:500 21px Georgia,serif}
+.recipe-add-grid{grid-template-columns:minmax(0,1fr) minmax(130px,.6fr) auto;align-items:end;margin:15px 0}
+.recipe-lines{display:grid;gap:7px;margin:15px 0}
+.recipe-lines>div{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;align-items:center;gap:10px;padding:10px 12px;border:1px solid #eee4d7;border-radius:8px;background:#fbf8f1;color:#394b3e;font-size:12px}
+.recipe-lines strong{color:#6f2029}
+.recipe-lines button{border:0;background:transparent;color:#8b3e37;font-size:19px}
+.recipe-catalog{margin-top:20px}
+.recipe-catalog h3{color:#1d3e30;font:500 22px Georgia,serif}
+.recipe-catalog article{display:grid;gap:5px;padding:12px 14px;border-bottom:1px solid #eee5d8}
+.recipe-catalog article strong{color:#304638;font-size:12px}
+.recipe-catalog article small{color:#887b68;font-size:10px;line-height:1.6}
+.inventory-movement-list{display:grid;gap:8px}
+.inventory-movement-list article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;padding:13px;border:1px solid #e7ddce;border-radius:9px;background:#fffdf8}
+.inventory-movement-list article>div{display:grid;gap:4px}
+.inventory-movement-list strong{color:#304638;font-size:12px}
+.inventory-movement-list small,.inventory-movement-list span{color:#887b68;font-size:10px}
+.inventory-movement-list b{color:#6f2029;font-size:12px}
+.qr-config,.reports-filter{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin:16px 0;padding:14px;border:1px solid #e5d9c8;border-radius:11px;background:#fffdf8}
+.qr-config label,.reports-filter label{display:grid;flex:1;min-width:190px;gap:5px;color:#776a56;font-size:11px}
+.qr-config input,.reports-filter input{min-height:38px;padding:8px 10px;border:1px solid #ded3c3;border-radius:7px}
+.qr-card{display:grid;justify-items:center;gap:8px;padding:17px;border:1px solid #e6dbc9;border-radius:12px;background:#fffdf8;text-align:center;break-inside:avoid}
+.qr-card h3{margin:0;color:#1d3e30;font:500 23px Georgia,serif}
+.qr-card img{width:160px;height:160px;object-fit:contain}
+.qr-card small,.qr-card a{color:#8b7b66;font-size:10px}
+.qr-card a{color:#6f2029}
+.reports-filter button{padding:10px 14px;border:1px solid #1d3e30;border-radius:7px;background:#1d3e30;color:#fff8eb;font-size:11px}
+.report-payment-list,.report-top-list{display:grid;gap:8px;margin-top:18px}
+.report-payment-list h3,.report-top-list h3{color:#1d3e30;font:500 22px Georgia,serif}
+.report-payment-list article,.report-top-list article{display:flex;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #e9dfd2;color:#3a4d40;font-size:12px}
+.report-payment-list b,.report-top-list b{color:#6f2029}
+.report-day div{flex:1;height:8px;overflow:hidden;border-radius:20px;background:#eee7db}
+.report-day i{display:block;height:100%;border-radius:20px;background:#9b7d4f}
+.admin-module-links{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 3px}
+.admin-module-links button{padding:9px 12px;border:1px solid #e4d7c5;border-radius:8px;background:#fffaf2;color:#425849;font-size:11px}
+.cash-section{max-width:1320px;margin:0 auto;padding:clamp(12px,2vw,26px)}
+.cash-section>h2{color:#1b392e;font:500 clamp(27px,3vw,38px) Georgia,serif}
+.cash-status,.cash-account-card{border-radius:13px!important;box-shadow:0 8px 24px #382a1709}
+.qr-table-confirm{margin:12px 0;padding:12px;border:1px solid #c9b184;border-radius:8px;background:#f8f1e5;color:#425849;font-size:12px}
+@media(max-width:760px){.inventory-overview,.reports-stats{gap:7px}.inventory-overview>div,.reports-stats article{padding:11px}.inventory-editor-grid,.recipe-add-grid{grid-template-columns:1fr}.inventory-subhead{align-items:flex-start;flex-direction:column}.reports-filter label,.qr-config label{min-width:100%}}
+@media print{body *{visibility:hidden!important}.qr-grid,.qr-grid *{visibility:visible!important}.qr-grid{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.qr-card{border:1px solid #999;box-shadow:none}.qr-config,.qr-hero,.qr-print{display:none!important}}
