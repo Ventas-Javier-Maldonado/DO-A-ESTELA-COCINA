@@ -277,7 +277,7 @@ function addDraft(id,button){
 }
 function orderEntryFor(number){
   if(!s.authVerified)return note('Inicia sesión para registrar consumos.');
-  s.orderReturnView=s.view==='admin'?'admin':'caja';
+  s.orderReturnView=s.view==='admin'?'admin':s.view==='mesas'?'mesas':'caja';
   s.selected=Number(number);s.category='Todas';s.draft=[];s.pay=null;s.view='mesera';render();
 }
 function backFromOrder(){backNav()}
