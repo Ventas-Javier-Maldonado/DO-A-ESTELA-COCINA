@@ -58,7 +58,7 @@
       .filter(promo => promo.tipo_promocion === 'precio_especial' && Array.isArray(promo.productos) && promo.productos.length)
       .map(promo => {
         const linkedProduct = data.products.find(product => product.remoteId === promo.productos[0]);
-        if (!linkedProduct) return null;
+        if (!linkedProduct || linkedProduct.price == null) return null;
         return {
           id: promo.id,
           productId: linkedProduct.id,
