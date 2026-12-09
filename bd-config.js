@@ -4,6 +4,5 @@ window.BD_CONFIG = Object.freeze({
   publishableKey: 'sb_publishable_EaTIwSrBCov2hLpj-7uCGA_qD-6tu82',
   negocioId: '2761c320-b1fb-4d41-8af0-80b7f48db98b',
   catalogoSlug: 'dona-estela-cocina-economica-9f13c37a2c',
-  publicMenuUrl: 'https://ventas-javier-maldonado.github.io/DO-A-ESTELA-COCINA/',
-  medinventUrl: 'https://medinvent-pro.lystlasalon.workers.dev/'
+  publicMenuUrl: 'https://ventas-javier-maldonado.github.io/DO-A-ESTELA-COCINA/'
 });
