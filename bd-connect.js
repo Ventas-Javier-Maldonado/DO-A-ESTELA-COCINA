@@ -140,6 +140,7 @@ window.BD = (() => {
   }
 
   async function getTables() { return rpc('bd_mesas_listar', { p_negocio_id: BIZ }); }
+  async function requestTableBill(number) { return rpc('bd_mesa_solicitar_cuenta', { p_negocio_id: BIZ, p_numero: number }); }
   async function openTable(number) { return rpc('bd_mesa_abrir', { p_negocio_id: BIZ, p_numero: number }); }
   async function newTable(name) { return rpc('bd_mesa_agregar', { p_negocio_id: BIZ, p_nombre: name || null }); }
 
@@ -242,7 +243,7 @@ window.BD = (() => {
 
   return {
     cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
-    getTables, openTable, newTable, placeTableOrder, chargeTable,
+    getTables, openTable, newTable, placeTableOrder, requestTableBill, chargeTable,
     getInventoryProducts, getInventoryMovements, registerInventoryMovement,
     getEmployees, getEmployeeCatalogs, getAvailableRoles, getEmployeePermissions,
     setEmployeePermission, setEmployeeStatus, updateEmployeeProfile, inviteEmployee, completeInvitePassword,
