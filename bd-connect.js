@@ -165,6 +165,39 @@ window.BD = (() => {
   async function registerInventoryMovement(productId, type, quantity, reason, reference) {
     return rpc('bd_registrar_movimiento_inventario', { p_negocio_id: BIZ, p_producto_id: productId, p_tipo: type, p_cantidad: quantity, p_motivo: reason || null, p_referencia: reference || null });
   }
+
+  async function getEmployees(includeInactive = true) { return rpc('bd_listar_empleados', { p_negocio_id: BIZ, p_incluir_inactivos: includeInactive }); }
+  async function getEmployeeCatalogs() { return rpc('bd_empleados_catalogos', { p_negocio_id: BIZ }); }
+  async function getAvailableRoles() { return rpc('bd_listar_roles_disponibles', { p_negocio_id: BIZ }); }
+  async function getEmployeePermissions(userId) { return rpc('bd_consultar_permisos_empleado', { p_negocio_id: BIZ, p_usuario_id: userId }); }
+  async function setEmployeePermission(userId, permissionId, granted) { return rpc('bd_cambiar_permiso_empleado', { p_negocio_id: BIZ, p_usuario_id: userId, p_permiso_id: permissionId, p_conceder: granted }); }
+  async function setEmployeeStatus(userId, status) { return rpc('bd_cambiar_estado_empleado', { p_negocio_id: BIZ, p_usuario_id: userId, p_estado: status }); }
+  async function updateEmployeeProfile(userId, position, notes) {
+    return rpc('bd_editar_ficha_empleado', { p_negocio_id: BIZ, p_usuario_id: userId, p_nombre: null, p_telefono: null, p_puesto: position || null, p_notas: notes || null });
+  }
+  async function inviteEmployee(payload) {
+    return call('/functions/v1/bd-negocio-invitar-empleado', { method: 'POST', body: JSON.stringify(payload) });
+  }
+  async function completeInvitePassword(password) {
+    const params = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+    const access = params.get('access_token');
+    const refresh = params.get('refresh_token');
+    if (!access || !refresh || params.get('type') !== 'invite') throw Error('El enlace de invitación no contiene una sesión válida.');
+    session = { access_token: access, refresh_token: refresh, expires_at: Date.now() + Number(params.get('expires_in') || 3600) * 1000 };
+    try {
+      await call('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) });
+      const user = await identity();
+      const role = await roleFor(user);
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      history.replaceState(history.state, '', location.pathname);
+      return role;
+    } catch (error) {
+      session = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_e) {}
+      throw error;
+    }
+  }
+
   async function getCashState() { return rpc('bd_caja_estado', { p_negocio_id: BIZ }); }
   async function getCashAccounts() { return rpc('bd_caja_cuentas_abiertas', { p_negocio_id: BIZ }); }
 
@@ -211,6 +244,8 @@ window.BD = (() => {
     cfg, identity, signIn, signOut, patchProduct, resetPassword, roleFor,
     getTables, openTable, newTable, placeTableOrder, chargeTable,
     getInventoryProducts, getInventoryMovements, registerInventoryMovement,
+    getEmployees, getEmployeeCatalogs, getAvailableRoles, getEmployeePermissions,
+    setEmployeePermission, setEmployeeStatus, updateEmployeeProfile, inviteEmployee, completeInvitePassword,
     getCashState, getCashAccounts, openCash, registerCashMovement,
     cutCash, createCashOrder, chargeAccount
   };
