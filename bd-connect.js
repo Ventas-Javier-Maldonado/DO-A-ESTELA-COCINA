@@ -152,8 +152,26 @@ window.BD = (() => {
     const signed = await call('/storage/v1/object/sign/bd-catalogos/' + safePath, { method: 'POST', body: JSON.stringify({ expiresIn: 3600 }) });
     return signed.signedURL?.startsWith('http') ? signed.signedURL : BASE + '/storage/v1' + signed.signedURL;
   }
+  async function prepareCatalogImage(file) {
+    if (!file) throw Error('Selecciona una fotografía.');
+    if (['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 8 * 1024 * 1024) return file;
+    if (typeof createImageBitmap !== 'function') throw Error('La fotografía supera 8 MB o no es compatible. Usa JPG, PNG o WebP.');
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); }
+    catch (_e) { throw Error('No se pudo leer esta fotografía. En iPhone, elige una imagen JPG o cambia la cámara a formato compatible.'); }
+    const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+    if (!blob || blob.size > 8 * 1024 * 1024) throw Error('No se pudo reducir la fotografía al tamaño permitido.');
+    return new File([blob], 'fotografia.jpg', { type: 'image/jpeg' });
+  }
   async function uploadCatalogImage(productId, file, alt = '') {
-    if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) throw Error('Usa una foto JPG, PNG o WebP de máximo 8 MB.');
+    file = await prepareCatalogImage(file);
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = BIZ + '/' + productId + '/' + crypto.randomUUID() + '.' + ext;
     const safePath = path.split('/').map(encodeURIComponent).join('/');
