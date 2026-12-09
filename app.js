@@ -346,9 +346,7 @@ function caja(){
     ${localOrders.length?`<div class="cash-section-title"><h3>Pedidos pendientes de centralizar</h3><small>${localOrders.length}</small></div><p class="notice warn">Estos pedidos aún no aparecen en las cuentas compartidas. Envíalos a Caja para registrarlos.</p><div class="cash-account-list">${localOrders.map(o=>`<article class="cash-account-card local-order" data-search="${esc([o.folio,o.name,o.phone,o.service].join(' ').toLowerCase())}"><div class="cash-account-main"><div><strong>${esc(o.folio)}</strong><small>${esc(cashServiceLabel(o.service))} · ${esc(o.name||'Cliente')}</small></div><strong class="cash-total">${money(cashAmount(o.items))}</strong></div><div class="cash-account-actions"><button class="primary" onclick="s.pay={type:'order',id:'${esc(o.folio)}'};render()">Revisar / enviar</button></div></article>`).join('')}</div>`:''}
     <details class="cash-secondary" ${s.cashSecondaryOpen?'open':''} ontoggle="s.cashSecondaryOpen=this.open"><summary>Funciones secundarias</summary>
       <p class="cash-secondary-description">Accesos complementarios de operación.</p>
-      <div class="cash-secondary-actions">
-        
-      </div>
+      
       ${newTableForm()}
     </details>
   </section>`;
