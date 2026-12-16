@@ -1,6 +1,6 @@
 /* Barrio Digital · Doña Estela
-   El menú público se alimenta exclusivamente del catálogo central publicado.
-   No se muestran productos locales/de demostración si el servidor falla o el catálogo está en borrador. */
+   Mostrar el menú local de muestra mientras el catálogo central no esté publicado.
+   Si el catálogo central está disponible, sustituir la muestra por sus productos publicados. */
 (async function initBarrioDigital(){
   const API_URL = window.BD_CONFIG.supabaseUrl + "/functions/v1/bd-catalogo-publico";
   const CATALOG_SLUG = window.BD_CONFIG.catalogoSlug;
@@ -8,9 +8,7 @@
   // Conservar las rutas de fotografías locales aprobadas mientras el catálogo se alimenta del servidor.
   const localProducts = new Map((data.products || []).map(product => [product.name, product]));
 
-  // Cerrar inmediatamente la antigua fuente local: nunca mostrar productos no autorizados.
-  data.products = [];
-  data.flashPromos = [];
+  // Conservar productos y promociones locales de muestra como respaldo público.
   window.BD_CATALOGO_ESTADO = "cargando";
   if (s.view === "menu") render();
 
@@ -79,8 +77,6 @@
 
     if (s.view === "menu") render();
   } catch (error) {
-    data.products = [];
-    data.flashPromos = [];
     window.BD_CATALOGO_ESTADO = "sin conexión";
     console.error("Barrio Digital: no se pudo cargar el catálogo público.", error);
     if (s.view === "menu") render();
